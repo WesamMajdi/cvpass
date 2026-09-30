@@ -1,6 +1,6 @@
 import { CvTemplatePreview } from '@/components/cv/cv-template-preview';
 import { useLocale } from '@/hooks/use-locale';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { cn } from '@/lib/utils';
 import { type AtsReport, type Cv } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -372,7 +372,7 @@ export default function CvPreview({ cv, isOwner, report }: PreviewProps) {
     return (
         <>
             <Head title={t('{title} - Preview & Export', { title: cv.title })} />
-            {isOwner ? <SiteLayout active="resumes">{content}</SiteLayout> : <div className="min-h-screen bg-cv-surface font-sans">{content}</div>}
+            {isOwner ? <UserLayout title="Preview & Export" bleed>{content}</UserLayout> : <div className="min-h-screen bg-cv-surface font-sans">{content}</div>}
         </>
     );
 }

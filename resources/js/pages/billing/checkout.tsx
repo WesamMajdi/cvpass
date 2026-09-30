@@ -2,11 +2,11 @@ import { planName, usePlanPeriod } from '@/components/billing/pricing-grid';
 import { StatusBadge } from '@/components/billing/status-badge';
 import InputError from '@/components/input-error';
 import { useLocale } from '@/hooks/use-locale';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type Order, type PaymentMethod, type SharedData } from '@/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -108,10 +108,8 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
     const features = plan ? ((isAr ? plan.features_ar : plan.features) ?? []).slice(0, 4) : [];
 
     return (
-        <SiteLayout active="billing">
-            <Head title={t('Checkout')} />
-
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <UserLayout title="Checkout">
+            <div className="mx-auto w-full max-w-6xl">
                 <Link href={route('billing.index')} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-brand-600">
                     {isAr ? <ArrowRight className="size-4" /> : <ArrowLeft className="size-4" />}
                     {t('Billing & plans')}
@@ -419,6 +417,6 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
                     </aside>
                 </div>
             </div>
-        </SiteLayout>
+        </UserLayout>
     );
 }

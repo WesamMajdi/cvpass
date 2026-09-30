@@ -1,5 +1,5 @@
 import { CV_TEMPLATES, CvTemplatePreview } from '@/components/cv/cv-template-preview';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { useLocale } from '@/hooks/use-locale';
 import { cn } from '@/lib/utils';
 import { Cv, CvAtsSummary, CvEducation, CvExperience, CvLanguage, CvProject, CvSkill, type SharedData } from '@/types';
@@ -434,7 +434,7 @@ export default function CvBuilder({ cv, ats }: BuilderProps) {
             : t('Not saved yet');
 
     return (
-        <SiteLayout active="templates">
+        <UserLayout title={isEditing ? 'Edit CV' : 'New CV'} bleed>
             <Head title={t('{title} - Editor', { title: form.data.title || t('Resume Builder') })} />
 
             {/* Builder sub-bar */}
@@ -1003,6 +1003,6 @@ export default function CvBuilder({ cv, ats }: BuilderProps) {
                     </div>
                 </aside>
             </form>
-        </SiteLayout>
+        </UserLayout>
     );
 }

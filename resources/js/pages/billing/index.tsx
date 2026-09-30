@@ -1,11 +1,11 @@
 import { planName } from '@/components/billing/pricing-grid';
 import { StatusBadge } from '@/components/billing/status-badge';
 import { useLocale } from '@/hooks/use-locale';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { daysUntil, formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type Order, type Plan, type SharedData, type Subscription } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, CalendarClock, CreditCard, FileText, Gift, Infinity as InfinityIcon, Receipt, Sparkles } from 'lucide-react';
 
 interface BillingProps {
@@ -65,14 +65,8 @@ export default function BillingIndex({ subscriptions, orders, plans }: BillingPr
     const openOrders = orders.filter((o) => o.status === 'pending' || o.status === 'rejected' || o.status === 'review');
 
     return (
-        <SiteLayout active="billing">
-            <Head title={t('Billing & plans')} />
-
-            <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-                <div>
-                    <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900">{t('Billing & plans')}</h1>
-                    <p className="mt-1 text-slate-500">{t('Manage your plan, see your CV credits and track your orders.')}</p>
-                </div>
+        <UserLayout title="Billing & plans" description="Manage your plan, see your CV credits and track your orders.">
+            <div className="flex flex-col gap-8">
 
                 {/* Overview */}
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -237,6 +231,6 @@ export default function BillingIndex({ subscriptions, orders, plans }: BillingPr
                     )}
                 </section>
             </div>
-        </SiteLayout>
+        </UserLayout>
     );
 }

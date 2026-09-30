@@ -3,11 +3,11 @@ import { TemplateThumb } from '@/components/cv/template-thumb';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { type TranslateVars, useLocale } from '@/hooks/use-locale';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { daysUntil } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type Cv, type CvAtsSummary, type SharedData } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -219,10 +219,16 @@ export default function CvIndex({ cvs }: { cvs: DashboardCv[] }) {
     const daysLeft = daysUntil(quota?.ends_at);
 
     return (
-        <SiteLayout active="resumes">
-            <Head title={t('My Resumes')} />
-
-            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        <UserLayout
+            title="My Resumes"
+            actions={
+                <Link href={route('cv.create')} className="btn btn-primary">
+                    <Plus />
+                    {t('New CV')}
+                </Link>
+            }
+        >
+            <div className="flex flex-col gap-8">
                 {/* Header */}
                 <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
                     <div className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-card ring-1 ring-slate-200/80 sm:p-8">
@@ -375,6 +381,6 @@ export default function CvIndex({ cvs }: { cvs: DashboardCv[] }) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </SiteLayout>
+        </UserLayout>
     );
 }

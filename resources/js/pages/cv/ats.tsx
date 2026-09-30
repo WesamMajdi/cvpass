@@ -1,5 +1,5 @@
 import { useLocale } from '@/hooks/use-locale';
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { type AtsRating, type AtsReport, type Cv } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowRight, Check, CheckCircle2, Download, Eye, FileText, Languages, ListChecks, RefreshCw, Sparkles, TrendingUp, X, Zap } from 'lucide-react';
@@ -126,7 +126,7 @@ export default function AtsReportPage({ cv, report }: AtsProps) {
     ];
 
     return (
-        <SiteLayout active="ats">
+        <UserLayout title="ATS Report" bleed>
             <Head title={t('ATS Report – {title}', { title: cv.title })} />
 
             <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-8 sm:px-8">
@@ -444,6 +444,6 @@ export default function AtsReportPage({ cv, report }: AtsProps) {
                     </div>
                 </section>
             </div>
-        </SiteLayout>
+        </UserLayout>
     );
 }

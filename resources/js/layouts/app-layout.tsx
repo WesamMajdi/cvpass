@@ -1,4 +1,4 @@
-import SiteLayout from '@/layouts/site-layout';
+import UserLayout from '@/layouts/user-layout';
 import { type BreadcrumbItem } from '@/types';
 
 interface AppLayoutProps {
@@ -6,7 +6,11 @@ interface AppLayoutProps {
     breadcrumbs?: BreadcrumbItem[];
 }
 
-/** Account pages share the public site shell so the whole product feels like one app. */
+/** Account settings pages live inside the signed-in app shell. */
 export default function AppLayout({ children }: AppLayoutProps) {
-    return <SiteLayout>{children}</SiteLayout>;
+    return (
+        <UserLayout title="Settings" description="Manage your profile and account settings">
+            {children}
+        </UserLayout>
+    );
 }
