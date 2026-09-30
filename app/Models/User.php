@@ -4,16 +4,23 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_USER = 'user';
+
+    public const ROLE_ADMIN = 'admin';
+
     /**
      * The attributes that are mass assignable.
+     * `role` and `is_active` are deliberately excluded; admins change them with forceFill.
      *
      * @var list<string>
      */
@@ -23,6 +30,7 @@ class User extends Authenticatable
         'password',
         'google_id',
         'avatar',
+        'phone',
     ];
 
     /**
@@ -33,6 +41,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
     /**
@@ -44,19 +53,114 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'google_id'         => 'string',
-            'avatar'            => 'string',
+            'last_seen_at' => 'datetime',
+            'password' => 'hashed',
+            'avatar' => 'string',
+            'is_active' => 'boolean',
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Optional welcome credit configured by the admin (Settings → signup bonus).
+        static::created(function (User $user) {
+            $bonus = (int) Setting::get('signup_bonus_cvs', 0);
+
+            if ($bonus > 0) {
+                $user->subscriptions()->create([
+                    'name' => 'Welcome bonus',
+                    'source' => 'bonus',
+                    'cv_limit' => $bonus,
+                    'starts_at' => now(),
+                ]);
+            }
+        });
+    }
+
     /**
-     * Get the CVs owned by the user.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Cv, $this>
+     * @return HasMany<Cv, $this>
      */
-    public function cvs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function cvs(): HasMany
     {
         return $this->hasMany(Cv::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * CV quota snapshot shared with the UI.
+     *
+     * @return array{unlimited: bool, remaining: int, can_create: bool, plan: ?string, ends_at: ?string}
+     */
+    public function quota(): array
+    {
+        if ($this->isAdmin()) {
+            return ['unlimited' => true, 'remaining' => 0, 'can_create' => true, 'plan' => 'Admin', 'ends_at' => null];
+        }
+
+        $usable = $this->subscriptions()->usable()->orderByRaw('ends_at IS NULL')->orderBy('ends_at')->get();
+        $unlimited = $usable->firstWhere('cv_limit', null);
+        $headline = $unlimited ?? $usable->first();
+
+        return [
+            'unlimited' => (bool) $unlimited,
+            'remaining' => (int) $usable->sum(fn (Subscription $s) => $s->remaining ?? 0),
+            'can_create' => $usable->isNotEmpty(),
+            'plan' => $headline?->name,
+            'ends_at' => $headline?->ends_at?->toIso8601String(),
+        ];
+    }
+
+    public function canCreateCv(): bool
+    {
+        return $this->isAdmin() || $this->subscriptions()->usable()->exists();
+    }
+
+    /**
+     * Uses one CV from the best subscription: unlimited plans cost nothing,
+     * otherwise the credit that expires soonest is spent first.
+     */
+    public function consumeCvCredit(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return DB::transaction(function () {
+            $subscriptions = $this->subscriptions()->usable()->lockForUpdate()
+                ->orderByRaw('cv_limit IS NOT NULL')
+                ->orderByRaw('ends_at IS NULL')
+                ->orderBy('ends_at')
+                ->get();
+
+            $subscription = $subscriptions->first();
+
+            if (! $subscription) {
+                return false;
+            }
+
+            // Counted on unlimited plans too, for usage stats in the admin panel.
+            $subscription->increment('cvs_used');
+
+            return true;
+        });
     }
 }

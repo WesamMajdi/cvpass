@@ -1,3 +1,5 @@
+import { arApp } from './ar-app';
+
 /**
  * Arabic interface translations. Keys are the English UI strings passed to t();
  * a missing key falls back to the English text. `{name}` tokens are interpolated.
@@ -553,4 +555,7 @@ export const ar: Record<string, string> = {
 
     // ─── Server-provided section names (AtsEvaluatorService) ────────────────
     "Contact details": "بيانات التواصل",
+
+    // Redesign: landing, billing and admin strings (kept in their own file).
+    ...arApp,
 };

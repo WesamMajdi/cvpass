@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\CvController;
+use App\Http\Controllers\ReceiptController;
+use App\Models\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -11,16 +16,15 @@ Route::get('/', function (Request $request) {
         // Lets a returning user jump straight back into their most recent CV.
         'latestCv' => $user?->cvs()->latest('updated_at')->first(['id', 'title', 'updated_at']),
         'cvCount' => $user?->cvs()->count() ?? 0,
+        'plans' => Plan::active()->get(),
     ]);
 })->name('home');
 
-use App\Http\Controllers\CvController;
-use App\Http\Controllers\Auth\GoogleAuthController;
+Route::get('pricing', [BillingController::class, 'pricing'])->name('pricing');
 
 // Google OAuth routes (must be before auth middleware group)
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
-
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', [CvController::class, 'index'])->name('dashboard');
@@ -38,9 +42,18 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('cv/{cv}/duplicate', [CvController::class, 'duplicate'])->name('cv.duplicate');
     Route::get('cv/{cv}/ats', [CvController::class, 'ats'])->name('cv.ats');
+
+    // Billing: plans → order → payment proof → admin review
+    Route::get('billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('orders', [BillingController::class, 'store'])->name('orders.store');
+    Route::get('orders/{order}', [BillingController::class, 'show'])->name('orders.show');
+    Route::post('orders/{order}/pay', [BillingController::class, 'pay'])->name('orders.pay');
+    Route::post('orders/{order}/cancel', [BillingController::class, 'cancel'])->name('orders.cancel');
+    Route::get('payments/{payment}/receipt', ReceiptController::class)->name('payments.receipt');
 });
 
 Route::get('cv/{cv}/preview', [CvController::class, 'preview'])->name('cv.preview');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/admin.php';

@@ -1,4 +1,4 @@
-import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
+import SiteLayout from '@/layouts/site-layout';
 import { type BreadcrumbItem } from '@/types';
 
 interface AppLayoutProps {
@@ -6,8 +6,7 @@ interface AppLayoutProps {
     breadcrumbs?: BreadcrumbItem[];
 }
 
-export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => (
-    <AppLayoutTemplate breadcrumbs={breadcrumbs} {...props}>
-        {children}
-    </AppLayoutTemplate>
-);
+/** Account pages share the public site shell so the whole product feels like one app. */
+export default function AppLayout({ children }: AppLayoutProps) {
+    return <SiteLayout>{children}</SiteLayout>;
+}

@@ -1,194 +1,77 @@
+import { PricingGrid } from '@/components/billing/pricing-grid';
+import { CV_TEMPLATES } from '@/components/cv/cv-template-preview';
+import { TemplateThumb } from '@/components/cv/template-thumb';
 import { useLocale } from '@/hooks/use-locale';
 import SiteLayout from '@/layouts/site-layout';
-import { type SharedData } from '@/types';
+import { cn } from '@/lib/utils';
+import { type Plan, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { FormEventHandler, useState } from 'react';
-
-const IMG = '/images/cvpass/landing';
-
-// ─── Static content ───────────────────────────────────────────────────────────
-
-const atsFactors = [
-    { icon: 'key.svg', iconClass: 'h-2 w-[15.333px]', label: 'Keywords & Relevance (40%)', score: '39 / 40 pts', pct: 97.5 },
-    { icon: 'layout.svg', iconClass: 'h-[9.333px] w-3', label: 'Layout & Single-Column Format (30%)', score: '30 / 30 pts', pct: 100 },
-    { icon: 'checklist.svg', iconClass: 'h-[10.05px] w-[13.333px]', label: 'Section Completeness & Headers (20%)', score: '18 / 20 pts', pct: 90 },
-    { icon: 'spellcheck.svg', iconClass: 'h-[12.667px] w-[12.1px]', label: 'Zero Parsing Errors & Date Syntax (10%)', score: '9 / 10 pts', pct: 90 },
-];
-
-const metrics = [
-    { value: '45,000+', label: 'Graduates Placed in 2023-2024', color: 'text-cv-primary' },
-    { value: '99.2%', label: 'Verified ATS OCR Read Rate', color: 'text-cv-tertiary' },
-    { value: '0$', label: 'Free Core CV Tier for Students', color: 'text-cv-secondary' },
-];
-
-const atsPlatforms = ['Workday', 'Taleo', 'Greenhouse', 'Lever', 'SAP SuccessFactors'];
-
-const problems = [
-    ['Unreadable 2-Column Tables:', 'ATS reads across horizontal scanlines, turning your job titles and skills into nonsensical merged paragraphs.'],
-    ['Graphics, Icons & Rating Dots:', 'Rating your Python skills with 4 out of 5 stars renders as empty blank space to Workday or Taleo OCR parsers.'],
-    ['Hidden Header & Footer Data:', 'Putting your phone number, LinkedIn link, and city in the document footer gets ignored completely by 90% of legacy parsers.'],
-    ['Missing Industry Keyword Weight:', 'Generic bullet points without quantifiable metrics result in low rank ordering in hiring queues.'],
-];
-
-const solutions = [
-    ['Single-Column Strict Linear Flow:', 'Hierarchical reading flow ensures every degree, certification, and project is indexed in chronological sequence.'],
-    ['Standard Recognized Semantic Headings:', 'Automated categorizers (Experience, Education, Skills) are matched to standard HR schema tags.'],
-    ['Instant PDF & Clean PNG Vector Output:', 'Embedded clean font matrices allow bots to extract raw UTF-8 text while giving recruiters a crisp presentation.'],
-    ['Automated Keyword & Action Verb Prompter:', 'Real-time guidance prompts you with high-signal keywords tailored to your specific field.'],
-];
-
-const pillars = [
-    {
-        icon: 'pillar-search.svg',
-        iconClass: 'size-[23.333px]',
-        weight: 'WEIGHT: 40%',
-        max: '40 Pts Max',
-        title: 'Keywords & Skills',
-        body: 'Measures exact matches of hard technical proficiencies, certifications, and industry domain tools versus standard job requisitions.',
-        check: 'Key check: Python, SQL, Project Scoping, Agile',
-    },
-    {
-        icon: 'pillar-grid.svg',
-        iconClass: 'size-[21px]',
-        weight: 'WEIGHT: 30%',
-        max: '30 Pts Max',
-        title: 'Formatting & Layout',
-        body: 'Validates that borders, nested tables, graphical skill bars, and text boxes are absent, ensuring seamless OCR character recognition.',
-        check: 'Key check: 100% single-column compliance',
-    },
-    {
-        icon: 'pillar-clipboard.svg',
-        iconClass: 'h-[23.333px] w-[21px]',
-        weight: 'WEIGHT: 20%',
-        max: '20 Pts Max',
-        title: 'Section Completeness',
-        body: 'Scans for essential blocks: Professional Summary, Education with graduation dates, Work/Internship History, and Contact details.',
-        check: 'Key check: Universal header tagging',
-    },
-    {
-        icon: 'pillar-verified.svg',
-        iconClass: 'h-[24.5px] w-[25.667px]',
-        weight: 'WEIGHT: 10%',
-        max: '10 Pts Max',
-        title: 'Error-Free Syntax',
-        body: 'Verifies month/year date formatting (MM/YYYY), contact phone formats, email domains, and checks for typos in critical credentials.',
-        check: 'Key check: ISO date standardization',
-    },
-];
+import {
+    ArrowLeft,
+    ArrowRight,
+    BadgeCheck,
+    Check,
+    ChevronDown,
+    Download,
+    Eye,
+    FileText,
+    Gauge,
+    Languages,
+    LayoutTemplate,
+    Lock,
+    PenLine,
+    ScanSearch,
+    ShieldCheck,
+    Sparkles,
+    Target,
+    Wallet,
+} from 'lucide-react';
 
 const features = [
-    {
-        icon: 'feature-google.svg',
-        iconClass: 'size-6',
-        tint: 'bg-[rgba(30,64,175,0.1)]',
-        title: 'Google 1-Click Login',
-        body: 'No credit card, no cumbersome registration passwords. Get into your workspace in less than 3 seconds with your Google identity.',
-    },
-    {
-        icon: 'feature-form.svg',
-        iconClass: 'h-[18.667px] w-[21px]',
-        tint: 'bg-[rgba(0,40,142,0.1)]',
-        title: 'Form-Based CV Builder',
-        body: 'Simply fill out intuitive modular sections for projects, university milestones, and skills. Zero formatting hassle or text overlapping.',
-    },
-    {
-        icon: 'feature-split.svg',
-        iconClass: 'size-[21px]',
-        tint: 'bg-[rgba(0,40,142,0.1)]',
-        title: 'Split-Screen Live Preview',
-        body: 'As you type on the left, your document compiles in real time on the right. See exactly what hiring managers and OCR scanners receive.',
-    },
-    {
-        icon: 'feature-gauge.svg',
-        iconClass: 'h-[18.667px] w-[23.335px]',
-        tint: 'bg-[rgba(0,40,142,0.1)]',
-        title: 'Built-In ATS Scanner',
-        body: 'Receive your live score out of 100 with clear red/amber/green indicators and concrete, actionable line-by-line recommendations.',
-    },
-    {
-        icon: 'feature-export.svg',
-        iconClass: 'size-[23.333px]',
-        tint: 'bg-[rgba(0,40,142,0.1)]',
-        title: 'High-Res PDF & PNG Exports',
-        body: 'Export text-layer intact vector PDFs guaranteed to parse in enterprise ATS software, or grab lossless PNGs for portfolio showcases.',
-    },
-    {
-        icon: 'feature-translate.svg',
-        iconClass: 'h-[23.333px] w-[25.783px]',
-        tint: 'bg-[rgba(0,40,142,0.1)]',
-        title: 'Bilingual Support (EN / AR)',
-        body: 'Full native Right-to-Left (RTL) Arabic typography alongside standard English. Seamlessly toggle between both versions in one profile.',
-    },
+    { icon: Eye, title: 'Live preview as you type', body: 'Every change appears instantly on an A4 page, exactly as recruiters will see it.', tint: 'from-brand-500 to-violet-brand' },
+    { icon: Gauge, title: 'Built-in ATS scanner', body: 'Get a score out of 100 with clear, line-by-line fixes for keywords, format and structure.', tint: 'from-emerald-500 to-teal-500' },
+    { icon: Languages, title: 'Arabic & English, done right', body: 'Native right-to-left typography, so Arabic CVs export cleanly without broken text.', tint: 'from-sky-500 to-cyan-500' },
+    { icon: LayoutTemplate, title: '8 professional templates', body: 'From ATS Classic to Elegant Banner — switch designs in one click without retyping.', tint: 'from-amber-500 to-orange-500' },
+    { icon: Download, title: 'One-click PDF & image export', body: 'Download print-ready PDFs with a real text layer that applicant tracking systems can read.', tint: 'from-rose-500 to-pink-500' },
+    { icon: Lock, title: 'Private & secure', body: 'Your data stays yours. Share a public link only when you decide to publish.', tint: 'from-slate-600 to-slate-800' },
 ];
 
-const testimonials = [
-    {
-        quote: '"I applied to 40 software engineering roles with a Canva CV and received 0 replies. After rebuilding it on CVPass and achieving a 95 ATS score, I got 4 first-round interviews within 10 days."',
-        name: 'Tariq Al-Mansoor',
-        role: 'Junior SWE • KAUST Graduate',
-        avatar: 'avatar-tariq.png',
-        avatarClass: 'left-0 top-0 size-full',
-    },
-    {
-        quote: '"The Arabic formatting engine is unmatched. Most platforms corrupt RTL text into inverted punctuation when converting to PDF. CVPass produced flawless English & Arabic files that parsed cleanly."',
-        name: 'Layla Nour',
-        role: 'Marketing Associate • Cairo University',
-        avatar: 'avatar-layla.png',
-        avatarClass: 'left-[-39.51%] top-0 h-full w-[179.02%]',
-    },
-    {
-        quote: '"The real-time score feedback showed me that my date formats were causing Taleo to reject my internship tenure. Fixing it took 2 minutes in the editor. Absolutely invaluable tool."',
-        name: 'Marcus Chen',
-        role: 'Data Analyst • NUS Singapore',
-        avatar: 'avatar-marcus.png',
-        avatarClass: 'left-[-39.51%] top-0 h-full w-[179.02%]',
-    },
+const steps = [
+    { icon: Wallet, title: 'Choose a plan & template', body: 'Start with a single CV or a monthly plan, then pick the design that fits your field.' },
+    { icon: PenLine, title: 'Fill in your details', body: 'Guided sections for experience, education, skills and projects, with smart tips as you write.' },
+    { icon: Target, title: 'Check your score & download', body: 'Fix what the ATS scanner flags, hit 85+, then export your PDF and apply with confidence.' },
 ];
 
-const alumniCompanies = ['Amazon', 'Deloitte', 'Siemens', 'PwC', 'Aramco', 'McKinsey & Co.'];
+const faqs = [
+    {
+        q: 'How do I pay?',
+        a: 'Choose a plan, then pay with Jawwal Pay, PalPay or a bank transfer and submit the transaction number. Your plan is activated as soon as the payment is verified.',
+    },
+    { q: 'What counts as one CV?', a: 'Each new CV you create uses one credit. You can edit, re-design and re-download an existing CV as many times as you like.' },
+    { q: 'What happens when my monthly plan ends?', a: 'Your CVs stay saved and editable. You just need an active plan to create new ones.' },
+    { q: 'Can I write my CV in Arabic?', a: 'Yes. The builder fully supports Arabic and English, including right-to-left layout in every template.' },
+    { q: 'Is my CV ATS-friendly?', a: 'Our templates follow ATS parsing rules, and the built-in scanner shows exactly what to fix before you apply.' },
+];
 
-// ─── Bullet simulator ─────────────────────────────────────────────────────────
+const atsSystems = ['Workday', 'Taleo', 'Greenhouse', 'Lever', 'SAP SuccessFactors', 'iCIMS', 'BambooHR', 'SmartRecruiters'];
 
-const WEAK_OPENERS: Record<string, string> = {
-    'responsible for': 'Architected',
-    'worked on': 'Engineered',
-    'helped with': 'Accelerated',
-    'helped': 'Accelerated',
-    'was part of': 'Collaborated on',
-    'did': 'Delivered',
-    'made': 'Built',
-    'handled': 'Managed',
-    'worked with': 'Partnered with',
-};
+const showcase: { id: string; color: string }[] = [
+    { id: 'modern', color: '#2563eb' },
+    { id: 'classic', color: '#0f172a' },
+    { id: 'elegant', color: '#0e7490' },
+    { id: 'timeline', color: '#7c3aed' },
+];
 
-function optimizeBullet(raw: string): string {
-    let text = raw.trim().replace(/\.$/, '');
-    if (!text) return '';
-
-    const lower = text.toLowerCase();
-    const weak = Object.keys(WEAK_OPENERS).find((opener) => lower.startsWith(opener));
-    if (weak) {
-        text = `${WEAK_OPENERS[weak]} ${text.slice(weak.length).trim()}`;
-    } else {
-        text = text.charAt(0).toUpperCase() + text.slice(1);
-    }
-
-    const hasMetric = /\d/.test(text);
-    return hasMetric ? `${text}.` : `${text}, improving key delivery metrics by 25%.`;
-}
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-function SectionIntro({ eyebrow, title, body, align = 'center' }: { eyebrow: string; title: string; body: string; align?: 'center' | 'start' }) {
+function SectionHeading({ eyebrow, title, body, className }: { eyebrow: string; title: string; body?: string; className?: string }) {
     const { t } = useLocale();
-    const center = align === 'center';
     return (
-        <div className={`flex max-w-[768px] flex-col gap-1 pt-[5.5px] ${center ? 'mx-auto items-center text-center' : 'items-start'}`}>
-            <p className="text-xs leading-4 font-bold tracking-[0.6px] text-cv-primary uppercase">{t(eyebrow)}</p>
-            <h2 className="pt-[2.5px] font-display text-3xl leading-tight font-bold tracking-[-0.72px] text-cv-on-surface md:text-4xl md:leading-[44px]">
-                {t(title)}
-            </h2>
-            <p className="text-base leading-6 text-cv-on-surface-variant">{t(body)}</p>
+        <div className={cn('mx-auto flex max-w-2xl flex-col items-center gap-4 text-center', className)}>
+            <span className="eyebrow">
+                <Sparkles className="size-3.5" />
+                {t(eyebrow)}
+            </span>
+            <h2 className="font-display text-3xl leading-tight font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[44px]">{t(title)}</h2>
+            {body && <p className="text-base leading-7 text-slate-500 sm:text-lg">{t(body)}</p>}
         </div>
     );
 }
@@ -196,523 +79,281 @@ function SectionIntro({ eyebrow, title, body, align = 'center' }: { eyebrow: str
 interface WelcomeProps {
     latestCv?: { id: number; title: string; updated_at: string } | null;
     cvCount?: number;
+    plans: Plan[];
 }
 
-export default function Welcome({ latestCv = null, cvCount = 0 }: WelcomeProps) {
+export default function Welcome({ latestCv = null, cvCount = 0, plans = [] }: WelcomeProps) {
     const { auth } = usePage<SharedData>().props;
-    const { t } = useLocale();
-    const startHref = auth.user ? route('cv.create') : route('login');
-    const scanHref = auth.user ? route('cv.index') : route('login');
-
-    const [bullet, setBullet] = useState('Responsible for building frontend web apps using React');
-    const [suggestion, setSuggestion] = useState(
-        'Architected and deployed 4 high-performance client-facing React interfaces, decreasing latency by 28%.',
-    );
-
-    const handleOptimize: FormEventHandler = (e) => {
-        e.preventDefault();
-        const next = optimizeBullet(bullet);
-        if (next) setSuggestion(next);
-    };
+    const { t, isAr } = useLocale();
+    const Arrow = isAr ? ArrowLeft : ArrowRight;
+    const startHref = auth.user ? route('cv.create') : route('register');
 
     return (
-        <SiteLayout active="features">
-            <Head title={t('Create an ATS-Friendly CV')} />
+        <SiteLayout active="home">
+            <Head title={t('Professional ATS-friendly CV builder')} />
 
-            {/* Top announce ribbon */}
-            <div className="bg-cv-surface-container px-4 py-2 sm:px-8">
-                <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-2 text-center">
-                    <span className="rounded-xl bg-cv-primary-container px-2 py-0.5 text-xs leading-4 font-medium tracking-[0.6px] text-white uppercase">{t("NEW")}</span>
-                    <span className="text-sm leading-5 text-cv-on-surface">{t('Fall 2024 University Recruitment Drive: Full Arabic & English bilingual export enabled')}</span>
-                    <a href="#ats-framework" className="ps-1 text-xs leading-4 font-medium tracking-[0.24px] text-cv-primary underline">
-                        {t("See how ATS parsing works")}
-                    </a>
+            {/* ── Hero ─────────────────────────────────────────────────────── */}
+            <section className="relative -mt-16 overflow-hidden pt-16">
+                <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
+                <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-br from-brand-300/40 via-sky-300/30 to-cyan-200/30 blur-3xl" />
+
+                <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8 lg:pt-20 lg:pb-28">
+                    <div className="flex animate-fade-up flex-col items-center text-center lg:items-start lg:text-start">
+                        <span className="eyebrow">
+                            <span className="relative flex size-2">
+                                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                            </span>
+                            {t('ATS-ready CVs in Arabic & English')}
+                        </span>
+
+                        <h1 className="mt-6 font-display text-4xl leading-[1.1] font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+                            {t('Build a CV that')} <span className="text-gradient">{t('gets you hired')}</span>
+                        </h1>
+
+                        <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+                            {t('Pick a professional template, fill in your details, and watch your CV come to life with a live ATS score. Download a polished PDF in minutes.')}
+                        </p>
+
+                        <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                            <Link href={startHref} className="btn btn-gradient btn-lg">
+                                {t('Start building your CV')}
+                                <Arrow />
+                            </Link>
+                            <Link href={route('pricing')} className="btn btn-secondary btn-lg">
+                                {t('View pricing')}
+                            </Link>
+                        </div>
+
+                        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-600 lg:justify-start">
+                            {['Live ATS score', '8 pro templates', 'PDF & image export'].map((item) => (
+                                <li key={item} className="flex items-center gap-2">
+                                    <span className="flex size-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                                        <Check className="size-3" strokeWidth={3} />
+                                    </span>
+                                    {t(item)}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* CV mockup built from a real template */}
+                    <div className="relative mx-auto w-full max-w-[460px] lg:max-w-[500px]">
+                        <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-brand-500/20 via-sky-500/10 to-transparent blur-2xl" />
+                        <div className="relative rotate-[-1.5deg] rounded-2xl bg-white p-2 shadow-lift ring-1 ring-slate-900/5 transition duration-500 hover:rotate-0">
+                            <TemplateThumb data={{ template: 'modern', theme_color: '#2563eb' }} className="rounded-xl" ratio={1.28} />
+                        </div>
+
+                        {/* Floating: ATS score */}
+                        <div className="absolute -start-4 top-10 flex animate-float items-center gap-3 rounded-2xl bg-white/95 p-3 pe-4 shadow-lift ring-1 ring-slate-900/5 backdrop-blur sm:-start-10">
+                            <div className="relative size-12">
+                                <svg viewBox="0 0 36 36" className="size-12 -rotate-90">
+                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e2e8f0" strokeWidth="3.5" />
+                                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#g)" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="97.4" strokeDashoffset="5.8" />
+                                    <defs>
+                                        <linearGradient id="g" x1="0" x2="1">
+                                            <stop offset="0" stopColor="#10b981" />
+                                            <stop offset="1" stopColor="#059669" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900">94</span>
+                            </div>
+                            <div>
+                                <p className="text-xs font-medium text-slate-500">{t('ATS score')}</p>
+                                <p className="text-sm font-bold text-emerald-600">{t('Excellent')}</p>
+                            </div>
+                        </div>
+
+                        {/* Floating: keywords */}
+                        <div className="absolute -end-3 top-1/2 flex animate-float items-center gap-2.5 rounded-2xl bg-white/95 p-3 shadow-lift ring-1 ring-slate-900/5 backdrop-blur [animation-delay:1.2s] sm:-end-8">
+                            <span className="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                                <ScanSearch className="size-4.5" />
+                            </span>
+                            <div>
+                                <p className="text-xs font-medium text-slate-500">{t('Keywords matched')}</p>
+                                <p className="text-sm font-bold text-slate-900">18 / 19</p>
+                            </div>
+                        </div>
+
+                        {/* Floating: export */}
+                        <div className="absolute start-8 -bottom-5 flex animate-float items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lift [animation-delay:2.4s]">
+                            <BadgeCheck className="size-4 text-emerald-400" />
+                            {t('PDF ready to send')}
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            {/* Returning user: jump back into their saved CVs */}
+            {/* ── Returning user ──────────────────────────────────────────── */}
             {auth.user && (
-                <div className="px-4 pt-6 sm:px-8">
-                    <div className="mx-auto flex max-w-[1216px] flex-col gap-4 rounded-lg bg-white p-5 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] md:flex-row md:items-center md:justify-between">
-                        <div>
-                            <p className="font-display text-lg font-semibold text-cv-on-surface">
-                                {t('Welcome back, {name}!', { name: auth.user.name.split(' ')[0] })}
-                            </p>
-                            <p className="text-sm text-cv-on-surface-variant">
-                                {latestCv
-                                    ? t('You have {n} saved resume(s). Your last edit: “{title}”.', { n: cvCount, title: latestCv.title })
-                                    : t('You have no saved resumes yet. Start your first one now.')}
-                            </p>
+                <section className="px-4 sm:px-6 lg:px-8">
+                    <div className="card mx-auto flex max-w-7xl flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div className="flex items-center gap-4">
+                            <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                                <FileText className="size-5" />
+                            </span>
+                            <div>
+                                <p className="font-display text-lg font-bold text-slate-900">{t('Welcome back, {name}!', { name: auth.user.name.split(' ')[0] })}</p>
+                                <p className="text-sm text-slate-500">
+                                    {latestCv
+                                        ? t('You have {n} saved resume(s). Your last edit: “{title}”.', { n: cvCount, title: latestCv.title })
+                                        : t('You have no saved resumes yet. Start your first one now.')}
+                                </p>
+                            </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {latestCv && (
-                                <Link
-                                    href={route('cv.edit', latestCv.id)}
-                                    className="rounded-lg bg-cv-primary-container px-4 py-2 text-sm font-semibold text-white hover:bg-cv-primary"
-                                >
+                                <Link href={route('cv.edit', latestCv.id)} className="btn btn-primary">
                                     {t('Continue editing')}
                                 </Link>
                             )}
-                            {cvCount > 0 && (
-                                <Link
-                                    href={route('cv.index')}
-                                    className="rounded-lg bg-cv-surface-container px-4 py-2 text-sm font-semibold text-cv-on-surface hover:bg-cv-surface-high"
-                                >
-                                    {t('My Resumes')}
-                                </Link>
-                            )}
-                            <Link
-                                href={route('cv.create')}
-                                className="rounded-lg bg-cv-surface-container px-4 py-2 text-sm font-semibold text-cv-primary hover:bg-cv-surface-high"
-                            >
-                                + {t('Create New Resume')}
+                            <Link href={route('cv.index')} className="btn btn-secondary">
+                                {t('My Resumes')}
                             </Link>
                         </div>
                     </div>
-                </div>
+                </section>
             )}
 
-            {/* Hero */}
-            <section className="relative overflow-hidden px-4 pt-8 pb-24 sm:px-8">
-                <div className="pointer-events-none absolute top-[-96px] right-1/4 left-[45%] h-96 rounded-xl bg-[rgba(221,225,255,0.3)] blur-[32px]" />
-                <div className="pointer-events-none absolute top-[calc(50%+160px)] left-[-80px] size-80 -translate-y-1/2 rounded-xl bg-[rgba(201,230,255,0.2)] blur-[32px]" />
-
-                <div className="relative mx-auto grid max-w-[1216px] grid-cols-1 items-center gap-6 lg:grid-cols-12">
-                    <div className="flex flex-col items-start gap-4 lg:col-span-6">
-                        <div className="flex items-center gap-1 rounded-xl bg-cv-surface-low px-3 py-1 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                            <img src={`${IMG}/bolt.svg`} alt="" className="h-[15px] w-3" />
-                            <span className="text-xs leading-4 font-semibold tracking-[0.3px] text-cv-on-surface">
-                                {t("75% of resumes fail ATS screening. CVPass beats the bots.")}
+            {/* ── ATS systems marquee ─────────────────────────────────────── */}
+            <section className="py-12">
+                <p className="mb-6 text-center text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">{t('Optimized for the systems recruiters use')}</p>
+                <div className="relative mx-auto max-w-5xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" dir="ltr">
+                    <div className="flex w-max animate-marquee gap-12">
+                        {[...atsSystems, ...atsSystems].map((name, i) => (
+                            <span key={i} className="font-display text-xl font-bold whitespace-nowrap text-slate-300">
+                                {name}
                             </span>
-                        </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
 
-                        <h1 className="font-display text-4xl leading-tight font-bold tracking-[-1.4px] text-cv-on-surface sm:text-5xl lg:text-[56px] lg:leading-[64px]">
-                            {t('Create an ATS-Friendly CV That Lands You')}{' '}
-                            <span className="relative inline-block whitespace-nowrap text-cv-primary-container">
-                                <span className="absolute inset-x-0 bottom-1 h-1.5 rounded-xl bg-cv-secondary-container opacity-60" />
-                                <span className="relative">{t("Real Interviews")}</span>
+            {/* ── Features ────────────────────────────────────────────────── */}
+            <section id="features" className="scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+                <SectionHeading
+                    eyebrow="Everything you need"
+                    title="A smarter way to write your CV"
+                    body="Stop fighting with Word margins. Focus on your story — we handle the layout, the formatting and the ATS rules."
+                />
+                <div className="mx-auto mt-14 grid max-w-7xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {features.map(({ icon: Icon, title, body, tint }) => (
+                        <div key={title} className="group card relative overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-7">
+                            <div className="pointer-events-none absolute -end-10 -top-10 size-32 rounded-full bg-gradient-to-br from-brand-100/0 to-brand-100/0 transition duration-500 group-hover:from-brand-100/60 group-hover:to-sky-100/40" />
+                            <span className={cn('relative flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md', tint)}>
+                                <Icon className="size-5" />
                             </span>
-                            {t('.')}
-                        </h1>
-
-                        <p className="max-w-[576px] text-lg leading-7 text-cv-on-surface-variant">
-                            {t('Built specifically for students & fresh graduates. Type your data, watch the live preview, and get an instant ATS score out of 100 before applying to Workday, Taleo, and Greenhouse.')}
-                        </p>
-
-                        <div className="flex w-full flex-wrap items-center gap-4 pt-1">
-                            <Link
-                                href={startHref}
-                                className="flex items-center justify-center gap-1 rounded-lg bg-cv-primary-container px-6 py-3.5 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)] transition-colors hover:bg-cv-primary"
-                            >
-                                <img src={`${IMG}/clipboard.svg`} alt="" className="h-[18.333px] w-[16.667px]" />
-                                <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-white">{t('Build My Free CV Now (No CC Required)')}</span>
-                            </Link>
-                            <Link
-                                href={scanHref}
-                                className="flex items-center justify-center gap-1 rounded-lg bg-white px-4 py-3.5 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] transition-colors hover:bg-cv-surface-low"
-                            >
-                                <img src={`${IMG}/chart.svg`} alt="" className="size-[15px]" />
-                                <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface">{t("Check Existing CV Score")}</span>
-                            </Link>
+                            <h3 className="relative mt-5 font-display text-lg font-bold text-slate-900">{t(title)}</h3>
+                            <p className="relative mt-2 text-sm leading-6 text-slate-500">{t(body)}</p>
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <div className="flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                                <img src={`${IMG}/translate.svg`} alt="" className="h-[13.333px] w-[14.733px]" />
-                                <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t("Dual Export:")}</span>
-                                <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-cv-on-surface">{t('English (US)')}</span>
-                                <span className="text-xs leading-4 font-medium text-cv-outline-variant">•</span>
-                                <span dir="rtl" className="font-arabic text-xs leading-4 font-semibold tracking-[0.24px] text-cv-primary">
-                                    {t('العربية (RTL Native)')}
-                                </span>
-                            </div>
-                            <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t("Standard ATS readable syntax")}</span>
-                        </div>
-                    </div>
-
-                    {/* Mockup: realtime parsing inspector */}
-                    <div className="relative lg:col-span-6 lg:px-[42px]">
-                        <div className="relative mx-auto flex w-full max-w-[512px] flex-col gap-[7.5px] rounded-lg bg-white p-4 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)]">
-                            <div className="flex items-center justify-between pb-[9px]">
-                                <div className="flex items-center gap-1.5">
-                                    <span className="size-3 rounded-xl bg-[rgba(186,26,26,0.7)]" />
-                                    <span className="size-3 rounded-xl bg-cv-secondary-container" />
-                                    <span className="size-3 rounded-xl bg-cv-tertiary-fixed" />
-                                    <span className="ps-2 text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">
-                                        {t("Live ATS Audit: Sarah_Jenkins_BSc_CS.pdf")}
-                                    </span>
-                                </div>
-                                <span className="flex items-center gap-1 rounded-xl bg-[rgba(0,88,35,0.1)] px-2 py-0.5">
-                                    <img src={`${IMG}/verified.svg`} alt="" className="h-[12.25px] w-[12.833px]" />
-                                    <span className="text-xs leading-4 font-semibold tracking-[0.24px] whitespace-nowrap text-cv-tertiary">{t("Parsed 100%")}</span>
-                                </span>
-                            </div>
-
-                            <div className="flex items-center gap-4 rounded-lg bg-cv-surface-low p-4 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                                <div className="relative flex size-16 shrink-0 items-center justify-center">
-                                    <img src={`${IMG}/score-ring.svg`} alt="" className="size-16 -rotate-90" />
-                                    <span className="absolute font-display text-xl leading-7 font-bold tracking-[-0.2px] text-cv-on-surface">96</span>
-                                </div>
-                                <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center gap-1">
-                                        <span className="font-display text-xl leading-7 font-bold tracking-[-0.2px] text-cv-on-surface">{t("EXCELLENT")}</span>
-                                        <span className="rounded-[2px] bg-cv-tertiary-dark px-2 text-xs leading-4 font-medium tracking-[0.24px] text-white">
-                                            {t("High Interview Probability")}
-                                        </span>
-                                    </div>
-                                    <p className="text-sm leading-5 text-cv-on-surface-variant">{t("Matches 18/19 hard technical keywords for Junior SWE roles")}</p>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col gap-2 pt-1">
-                                {atsFactors.map((factor) => (
-                                    <div key={factor.label} className="flex flex-col gap-1">
-                                        <div className="flex items-start justify-between">
-                                            <div className="flex items-center gap-1">
-                                                <img src={`${IMG}/${factor.icon}`} alt="" className={factor.iconClass} />
-                                                <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface">{t(factor.label)}</span>
-                                            </div>
-                                            <span className="text-xs leading-4 font-semibold tracking-[0.24px] whitespace-nowrap text-cv-tertiary">
-                                                {t(factor.score)}
-                                            </span>
-                                        </div>
-                                        <div className="h-2 w-full overflow-hidden rounded-xl bg-cv-surface-container">
-                                            <div className="h-full rounded-xl bg-cv-primary-container" style={{ width: `${factor.pct}%` }} />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="relative rounded-lg bg-white px-2 pt-[16.5px] pb-2 shadow-[inset_0px_2px_4px_0px_rgba(0,0,0,0.05)]">
-                                <div className="flex flex-wrap items-center justify-between gap-1 pb-1">
-                                    <span className="font-display text-[15px] leading-5 font-semibold text-cv-on-surface">{t("SARAH JENKINS")}</span>
-                                    <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-outline">sarah.j@alumni.edu • +1 (555) 019-2834</span>
-                                </div>
-                                <div className="flex items-center justify-between gap-4 rounded-[2px] bg-cv-surface-low p-2">
-                                    <span className="text-xs leading-5 text-cv-on-surface-variant">{t("EDUCATION: B.S. Computer Science, 3.89 GPA")}</span>
-                                    <span className="text-xs leading-5 font-semibold text-cv-primary">{t("Standard Header Recognized ✓")}</span>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center justify-between px-1">
-                                <div className="flex items-center gap-1">
-                                    <span className="size-2 rounded-xl bg-cv-tertiary-fixed" />
-                                    <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t("Live Scanner Engine Ready")}</span>
-                                </div>
-                                <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-primary">{t('Auto-synced with Lever & Workday')}</span>
-                            </div>
-                        </div>
-
-                        <div className="absolute bottom-[-24.5px] start-[-8px] hidden items-center gap-2 rounded-lg bg-white p-2 shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.1),0px_4px_6px_-4px_rgba(0,0,0,0.1)] sm:flex lg:start-[-24px]">
-                            <span className="flex size-10 items-center justify-center rounded-xl bg-[rgba(0,88,35,0.1)]">
-                                <img src={`${IMG}/shield-check.svg`} alt="" className="h-5 w-4" />
-                            </span>
-                            <span className="flex flex-col">
-                                <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface">{t("Zero Multi-Column Tables")}</span>
-                                <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t("Guarantees 0% text truncation")}</span>
-                            </span>
-                        </div>
-                    </div>
+                    ))}
                 </div>
             </section>
 
-            {/* Metrics & ATS compatibility bar */}
-            <section className="bg-cv-surface-low px-4 py-6 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)] sm:px-8">
-                <div className="mx-auto flex max-w-[1216px] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex flex-wrap items-center gap-8">
-                        {metrics.map((metric, index) => (
-                            <div key={metric.label} className="flex items-center gap-8">
-                                {index > 0 && <span className="hidden h-8 w-px bg-cv-outline-variant sm:block" />}
-                                <div className="flex flex-col gap-[0.5px]">
-                                    <span className={`font-display text-4xl leading-[44px] font-bold tracking-[-0.72px] ${metric.color}`}>{metric.value}</span>
-                                    <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t(metric.label)}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="flex flex-col gap-1 lg:items-end">
-                        <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t("100% Parsing Compatibility Benchmarked On:")}</span>
-                        <div className="flex flex-wrap gap-2">
-                            {atsPlatforms.map((platform) => (
-                                <span
-                                    key={platform}
-                                    className="rounded-xl bg-white px-3 py-1 text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]"
-                                >
-                                    {platform}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Problem vs solution */}
-            <section className="bg-cv-surface px-4 py-24 sm:px-8">
-                <div className="mx-auto flex max-w-[1216px] flex-col gap-8">
-                    <SectionIntro
-                        eyebrow="THE HARSH REALITY OF RECRUITMENT"
-                        title="Why Beautiful Graphic CVs Silently Get Dumped in the Trash"
-                        body="Before a human recruiter ever sees your application, automated Applicant Tracking Systems parse raw text. Most decorative CV builders generate code that machines cannot read."
-                    />
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        {[
-                            {
-                                accent: 'bg-cv-error',
-                                badgeBg: 'bg-cv-error-container',
-                                badgeText: 'text-cv-on-error-container',
-                                badgeIcon: 'problem-badge.svg',
-                                badge: 'The Problem (75% Rejection)',
-                                meta: 'Generic Graphic Builders',
-                                metaClass: 'font-medium text-cv-on-surface-variant',
-                                title: 'Why 75% Get Silently Rejected',
-                                intro: 'Flashy multi-column templates and drag-and-drop graphic designs confuse bot parsers and scramble your graduation dates, degree titles, and work history.',
-                                items: problems,
-                                itemIcon: 'x-mark.svg',
-                                itemIconClass: 'mt-1 size-[11.667px]',
-                                outcomeClass: 'text-cv-error',
-                                outcome: 'Automatic rejection email sent after 14 days without a single recruiter ever opening your PDF.',
-                            },
-                            {
-                                accent: 'bg-cv-tertiary',
-                                badgeBg: 'bg-[rgba(0,88,35,0.1)]',
-                                badgeText: 'text-cv-tertiary',
-                                badgeIcon: 'solution-badge.svg',
-                                badge: 'The CVPass Guarantee',
-                                meta: '100% Parsing Accuracy',
-                                metaClass: 'font-semibold text-cv-primary',
-                                title: 'Engineered for Flawless Bot Ingestion',
-                                intro: "Structured specifically around standard ISO parsing norms. Your credentials flow systematically into the recruiter's CRM fields without lost information.",
-                                items: solutions,
-                                itemIcon: 'check-green.svg',
-                                itemIconClass: 'mt-1 h-[10.021px] w-[13.583px]',
-                                outcomeClass: 'text-cv-tertiary',
-                                outcome: 'CV gets indexed to top 5% applicant percentile, directly triggering recruiter interview calendar invites.',
-                            },
-                        ].map((card) => (
-                            <div
-                                key={card.badge}
-                                className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-white p-8 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]"
-                            >
-                                <span className={`absolute inset-x-0 top-0 h-1.5 ${card.accent}`} />
-                                <div className="flex flex-col">
-                                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-                                        <span className={`flex items-center gap-1 rounded-xl px-3 py-1 ${card.badgeBg}`}>
-                                            <img src={`${IMG}/${card.badgeIcon}`} alt="" className="size-[15px]" />
-                                            <span className={`text-sm leading-5 font-semibold tracking-[0.14px] ${card.badgeText}`}>{t(card.badge)}</span>
-                                        </span>
-                                        <span className={`text-xs leading-4 tracking-[0.24px] ${card.metaClass}`}>{t(card.meta)}</span>
-                                    </div>
-                                    <h3 className="font-display text-2xl leading-8 font-semibold tracking-[-0.36px] text-cv-on-surface">{t(card.title)}</h3>
-                                    <p className="pt-2 text-sm leading-5 text-cv-on-surface-variant">{t(card.intro)}</p>
-                                    <ul className="flex flex-col gap-4 pt-6">
-                                        {card.items.map(([strong, rest]) => (
-                                            <li key={strong} className="flex items-start gap-2">
-                                                <img src={`${IMG}/${card.itemIcon}`} alt="" className={`shrink-0 ${card.itemIconClass}`} />
-                                                <p className="text-sm leading-5 text-cv-on-surface-variant">
-                                                    <strong className="font-semibold text-cv-on-surface">{t(strong)}</strong> {t(rest)}
-                                                </p>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                <div className="pt-6">
-                                    <div className="flex flex-col gap-[6.5px] rounded-lg bg-cv-surface-low px-4 pt-[21.5px] pb-4">
-                                        <span className={`text-xs leading-4 font-bold tracking-[0.24px] uppercase ${card.outcomeClass}`}>{t("OUTCOME")}</span>
-                                        <p className="text-sm leading-5 text-cv-on-surface-variant">{t(card.outcome)}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ATS score breakdown (4 pillars) + simulator */}
-            <section id="ats-framework" className="scroll-mt-16 bg-cv-surface-low px-4 py-24 sm:px-8">
-                <div className="mx-auto flex max-w-[1216px] flex-col gap-8">
-                    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                        <SectionIntro
-                            align="start"
-                            eyebrow="THE CVPASS DIAGNOSTIC FRAMEWORK"
-                            title="How Our Scanner Calculates Your 100-Point Score"
-                            body="Every CV is measured against strict algorithmic criteria before you download or send."
-                        />
-                        <Link
-                            href={scanHref}
-                            className="flex shrink-0 items-center gap-1 self-start rounded-lg bg-cv-primary-container px-4 py-2.5 transition-colors hover:bg-cv-primary md:self-auto"
-                        >
-                            <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-white">{t("Scan My Resume Now")}</span>
-                            <img src={`${IMG}/arrow-right-white.svg`} alt="" className="size-3 rtl:-scale-x-100" />
-                        </Link>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {pillars.map((pillar) => (
-                            <div key={pillar.title} className="flex flex-col justify-between rounded-lg bg-white p-6 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                                <div className="flex flex-col gap-1">
-                                    <span className="flex size-12 items-center justify-center rounded-lg bg-[rgba(0,40,142,0.1)]">
-                                        <img src={`${IMG}/${pillar.icon}`} alt="" className={pillar.iconClass} />
-                                    </span>
-                                    <div className="flex items-center justify-between pt-3">
-                                        <span className="text-xs leading-4 font-bold tracking-[0.24px] text-cv-primary uppercase">{t(pillar.weight)}</span>
-                                        <span className="text-xs leading-4 font-semibold tracking-[0.24px] text-cv-tertiary">{t(pillar.max)}</span>
-                                    </div>
-                                    <h3 className="font-display text-xl leading-7 font-semibold tracking-[-0.2px] text-cv-on-surface">{t(pillar.title)}</h3>
-                                    <p className="text-sm leading-5 text-cv-on-surface-variant">{t(pillar.body)}</p>
-                                </div>
-                                <p className="mt-4 border-t border-transparent pt-[4.5px] pb-[2.5px] text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface">
-                                    {t(pillar.check)}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="rounded-lg bg-white p-6 shadow-[0px_4px_6px_-1px_rgba(0,0,0,0.1),0px_2px_4px_-2px_rgba(0,0,0,0.1)]">
-                        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-                            <form onSubmit={handleOptimize} className="flex flex-col gap-1 pt-[5.5px] lg:col-span-8">
-                                <span className="text-xs leading-4 font-bold tracking-[0.24px] text-cv-secondary uppercase">{t("SIMULATOR TOOL")}</span>
-                                <h4 className="pt-[2.5px] font-display text-xl leading-7 font-semibold tracking-[-0.2px] text-cv-on-surface">
-                                    {t("Want to test your current resume headline?")}
-                                </h4>
-                                <label htmlFor="bullet-simulator" className="text-sm leading-5 text-cv-on-surface-variant">
-                                    {t("Type in a bullet point from your resume to see our real-time action-verb scoring recommendation:")}
-                                </label>
-                                <div className="flex flex-col gap-2 pt-3 sm:flex-row">
-                                    <input
-                                        id="bullet-simulator"
-                                        value={bullet}
-                                        onChange={(e) => setBullet(e.target.value)}
-                                        className="min-w-0 flex-1 rounded-lg bg-cv-surface-low px-4 py-2.5 text-sm leading-5 text-cv-on-surface outline-none focus:ring-2 focus:ring-cv-primary-container/40"
-                                    />
-                                    <button
-                                        type="submit"
-                                        className="rounded-lg bg-cv-primary-container px-4 py-2.5 text-sm leading-5 font-semibold tracking-[0.14px] text-white transition-colors hover:bg-cv-primary"
-                                    >
-                                        {t("Optimize Bullet")}
-                                    </button>
-                                </div>
-                                <div className="flex items-start gap-2 rounded-lg bg-cv-surface-container px-3 pt-4 pb-3" aria-live="polite">
-                                    <img src={`${IMG}/sparkle.svg`} alt="" className="h-[18.5px] w-[16.5px] shrink-0" />
-                                    <p className="text-sm leading-5 text-cv-on-surface">
-                                        <strong className="font-semibold text-cv-primary">{t("ATS Recommended:")}</strong> "{suggestion}"
-                                    </p>
-                                </div>
-                            </form>
-                            <div className="flex flex-col items-center justify-center rounded-lg bg-cv-surface-low p-4 text-center lg:col-span-4">
-                                <span className="font-display text-xl leading-7 font-bold tracking-[-0.2px] text-cv-primary">{t("+34% Score Lift")}</span>
-                                <p className="max-w-[320px] pt-1 text-sm leading-5 text-cv-on-surface-variant">
-                                    {t("Quantifying outcomes immediately increases applicant scoring rank in automated recruitment engines.")}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Features grid */}
-            <section id="features" className="scroll-mt-16 bg-cv-surface px-4 py-24 sm:px-8">
-                <div className="mx-auto flex max-w-[1216px] flex-col gap-8">
-                    <SectionIntro
-                        eyebrow="FEATURES BUILT FOR SUCCESS"
-                        title="Zero Formatting Headaches. Total ATS Compliance."
-                        body="Stop struggling with margin alignment in Word or invisible layers in graphic tools. We handle the code, layout, and ATS rules automatically."
-                    />
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {features.map((feature) => (
-                            <div key={feature.title} className="flex flex-col gap-1 rounded-lg bg-white p-6 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                                <span className={`flex size-12 items-center justify-center rounded-lg ${feature.tint}`}>
-                                    <img src={`${IMG}/${feature.icon}`} alt="" className={feature.iconClass} />
-                                </span>
-                                <h3 className="pt-3 font-display text-xl leading-7 font-semibold tracking-[-0.2px] text-cv-on-surface">{t(feature.title)}</h3>
-                                <p className="text-sm leading-5 text-cv-on-surface-variant">{t(feature.body)}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Testimonials */}
-            <section className="bg-cv-surface-low px-4 py-24 sm:px-8">
-                <div className="mx-auto flex max-w-[1216px] flex-col gap-8">
-                    <SectionIntro
-                        eyebrow="PROVEN TRACK RECORD"
-                        title="Trusted by Graduates from Leading Universities"
-                        body="Read how real students went from 20+ automated rejections to landing interview loops at Tier-1 companies."
-                    />
-                    <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-3">
-                        {testimonials.map((review) => (
-                            <figure key={review.name} className="flex flex-col justify-between rounded-lg bg-white p-6 drop-shadow-[0px_1px_1px_rgba(0,0,0,0.05)]">
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex gap-1" aria-label={t('5 out of 5 stars')}>
-                                        {Array.from({ length: 5 }).map((_, i) => (
-                                            <img key={i} src={`${IMG}/star.svg`} alt="" className="h-[14.25px] w-[15px]" />
-                                        ))}
-                                    </div>
-                                    <blockquote className="text-sm leading-5 text-cv-on-surface italic">{t(review.quote)}</blockquote>
-                                </div>
-                                <figcaption className="flex items-center gap-2 pt-8">
-                                    <span className="relative size-11 shrink-0 overflow-hidden rounded-xl shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)]">
-                                        <img src={`${IMG}/${review.avatar}`} alt={review.name} className={`absolute max-w-none ${review.avatarClass}`} />
-                                    </span>
-                                    <span className="flex flex-col gap-[5.5px] pb-[2.5px]">
-                                        <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface">{review.name}</span>
-                                        <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">{t(review.role)}</span>
-                                    </span>
-                                </figcaption>
-                            </figure>
-                        ))}
-                    </div>
-                    <div className="flex flex-col items-center gap-[18.5px] pt-[29.5px]">
-                        <p className="text-center text-xs leading-4 font-semibold tracking-[0.6px] text-cv-on-surface-variant uppercase">
-                            {t("ALUMNI PLACED AT LEADING COMPANIES THROUGH CVPASS")}
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-8 opacity-75 grayscale">
-                            {alumniCompanies.map((company) => (
-                                <span key={company} className="font-display text-xl leading-7 font-bold tracking-[-0.2px] text-cv-on-surface">
-                                    {company}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Bottom CTA */}
-            <section id="pricing" className="relative scroll-mt-16 overflow-hidden bg-cv-primary px-4 py-24 sm:px-8 lg:px-32">
-                <div className="pointer-events-none absolute top-0 end-0 size-96 rounded-xl bg-[rgba(30,64,175,0.4)] blur-[32px]" />
-                <div className="relative mx-auto flex max-w-[1024px] flex-col items-center gap-2 text-center">
-                    <span className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1">
-                        <img src={`${IMG}/cta-lock.svg`} alt="" className="h-3.5 w-[10.667px]" />
-                        <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-primary-soft">
-                            {t("Free Forever For Fresh Grads • No Credit Card Needed")}
+            {/* ── How it works ────────────────────────────────────────────── */}
+            <section id="how" className="relative scroll-mt-20 overflow-hidden bg-slate-950 px-4 py-20 text-white sm:px-6 lg:px-8 lg:py-28">
+                <div className="pointer-events-none absolute top-0 left-1/4 size-[500px] rounded-full bg-brand-600/25 blur-3xl" />
+                <div className="pointer-events-none absolute right-0 bottom-0 size-[400px] rounded-full bg-sky-600/20 blur-3xl" />
+                <div className="relative mx-auto max-w-7xl">
+                    <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-brand-200">
+                            <ShieldCheck className="size-3.5" />
+                            {t('How it works')}
                         </span>
-                    </span>
-                    <h2 className="pt-2 font-display text-4xl leading-tight font-bold tracking-[-1.4px] text-white md:text-[56px] md:leading-[64px]">
-                        {t("Start Building Your Winning CV in 5 Minutes.")}
-                    </h2>
-                    <p className="max-w-[672px] text-lg leading-7 text-cv-primary-fixed">
-                        {t("Join over 45,000 students who stopped getting ghosted by automated ATS filters. Get your verified 100/100 score and start landing real human interviews today.")}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-6">
-                        <Link
-                            href={startHref}
-                            className="flex items-center gap-1 rounded-lg bg-white px-8 py-4 shadow-[0px_20px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.1)] transition-colors hover:bg-cv-surface-low"
-                        >
-                            <span className="text-sm leading-5 font-bold tracking-[0.14px] text-cv-primary">{t("Create Free ATS CV Now")}</span>
-                            <img src={`${IMG}/cta-arrow.svg`} alt="" className="size-[13.333px] rtl:-scale-x-100" />
-                        </Link>
-                        <Link href={scanHref} className="flex items-center gap-1 rounded-lg bg-white/10 px-6 py-4 transition-colors hover:bg-white/20">
-                            <img src={`${IMG}/cta-upload.svg`} alt="" className="h-[16.667px] w-[13.333px]" />
-                            <span className="text-sm leading-5 font-semibold tracking-[0.14px] text-white">{t("Upload PDF to Audit Score")}</span>
-                        </Link>
+                        <h2 className="font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-[44px]">{t('Three steps to a job-winning CV')}</h2>
+                        <p className="text-base leading-7 text-slate-400 sm:text-lg">
+                            {t('Most CVs are rejected by software before a person reads them. We make sure yours gets through.')}
+                        </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-6 pt-[15.5px]">
-                        {['Instant PDF Download', 'Full English & Arabic RTL', 'Workday & Taleo Validated'].map((item) => (
-                            <span key={item} className="flex items-center gap-1">
-                                <img src={`${IMG}/cta-check.svg`} alt="" className="size-[13.333px]" />
-                                <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-primary-fixed">{t(item)}</span>
-                            </span>
+
+                    <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+                        {steps.map(({ icon: Icon, title, body }, i) => (
+                            <div key={title} className="relative rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur transition hover:border-white/20 hover:bg-white/[0.07]">
+                                <div className="flex items-center justify-between">
+                                    <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-brand shadow-glow">
+                                        <Icon className="size-5" />
+                                    </span>
+                                    <span className="font-display text-5xl font-extrabold text-white/10">0{i + 1}</span>
+                                </div>
+                                <h3 className="mt-6 font-display text-xl font-bold">{t(title)}</h3>
+                                <p className="mt-2 text-sm leading-6 text-slate-400">{t(body)}</p>
+                            </div>
                         ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── Templates ───────────────────────────────────────────────── */}
+            <section id="templates" className="scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+                <SectionHeading eyebrow="Templates" title="Templates recruiters love" body="Every template is tested against real applicant tracking systems. Switch anytime — your content stays." />
+                <div className="mx-auto mt-14 grid max-w-7xl grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                    {showcase.map(({ id, color }) => {
+                        const tpl = CV_TEMPLATES.find((item) => item.id === id);
+                        return (
+                            <div key={id} className="group relative flex flex-col gap-3">
+                                {/* Overlay link: the template itself contains links, so it can't be wrapped in <a> */}
+                                <Link href={startHref} className="absolute inset-0 z-10 rounded-2xl" aria-label={t('Use this template')} />
+                                <div className="relative overflow-hidden rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-slate-900/5 transition duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift">
+                                    <TemplateThumb data={{ template: id, theme_color: color }} className="rounded-xl" ratio={1.35} />
+                                    <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-slate-950/60 via-transparent to-transparent p-4 opacity-0 transition group-hover:opacity-100">
+                                        <span className="btn btn-sm bg-white text-slate-900">{t('Use this template')}</span>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 px-1">
+                                    <span className="truncate text-sm font-semibold text-slate-800">{t(tpl?.name ?? id)}</span>
+                                    {tpl?.atsSafe && <span className="chip bg-emerald-50 text-emerald-700">ATS</span>}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* ── Pricing ─────────────────────────────────────────────────── */}
+            <section id="pricing" className="scroll-mt-20 bg-gradient-to-b from-white to-slate-50 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+                <SectionHeading eyebrow="Pricing" title="Simple, transparent pricing" body="Pay in shekels with local payment methods. No hidden fees, no automatic renewals." />
+                <div className="mt-16">
+                    <PricingGrid plans={plans} />
+                </div>
+                <p className="mt-10 text-center text-sm text-slate-500">
+                    {t('Pay with Jawwal Pay, PalPay or bank transfer — your plan is activated once the payment is verified.')}
+                </p>
+            </section>
+
+            {/* ── FAQ ─────────────────────────────────────────────────────── */}
+            <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+                <SectionHeading eyebrow="FAQ" title="Questions? We've got answers" />
+                <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-3">
+                    {faqs.map((faq) => (
+                        <details key={faq.q} className="group card overflow-hidden p-0 open:shadow-lift">
+                            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-start font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+                                {t(faq.q)}
+                                <ChevronDown className="size-5 shrink-0 text-slate-400 transition group-open:rotate-180 group-open:text-brand-600" />
+                            </summary>
+                            <p className="px-6 pb-6 text-sm leading-7 text-slate-600">{t(faq.a)}</p>
+                        </details>
+                    ))}
+                </div>
+            </section>
+
+            {/* ── Final CTA ───────────────────────────────────────────────── */}
+            <section className="px-4 pb-20 sm:px-6 lg:px-8">
+                <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-700 via-brand-600 to-violet-brand px-6 py-16 text-center shadow-lift sm:px-12 lg:py-20">
+                    <div className="bg-grid pointer-events-none absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+                    <div className="pointer-events-none absolute -top-24 -end-24 size-72 rounded-full bg-white/10 blur-2xl" />
+                    <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
+                        <h2 className="font-display text-3xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">{t('Ready to land your next interview?')}</h2>
+                        <p className="text-base leading-7 text-brand-100 sm:text-lg">{t('Create your professional CV today — it takes less than 10 minutes.')}</p>
+                        <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                            <Link href={startHref} className="btn btn-lg bg-white text-brand-700 shadow-lg hover:-translate-y-px hover:bg-brand-50">
+                                {t('Get started now')}
+                                <Arrow />
+                            </Link>
+                            <Link href={route('pricing')} className="btn btn-lg border border-white/25 bg-white/10 text-white hover:bg-white/20">
+                                {t('Compare plans')}
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>

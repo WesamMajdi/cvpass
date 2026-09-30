@@ -63,8 +63,12 @@ class CvController extends Controller
     /**
      * Show the form for creating a new CV.
      */
-    public function create(): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        if (! $request->user()->canCreateCv()) {
+            return $this->redirectToPricing();
+        }
+
         return Inertia::render('cv/builder', [
             'cv' => null,
         ]);
@@ -75,6 +79,10 @@ class CvController extends Controller
      */
     public function store(CvStoreRequest $request): RedirectResponse
     {
+        if (! $request->user()->consumeCvCredit()) {
+            return $this->redirectToPricing();
+        }
+
         $validated = $request->validated();
 
         $cv = DB::transaction(function () use ($request, $validated) {
@@ -92,7 +100,7 @@ class CvController extends Controller
             return $cv;
         });
 
-        return redirect()->route('cv.edit', $cv)->with('success', 'CV created successfully!');
+        return redirect()->route('cv.edit', $cv)->with('success', __('CV created successfully!'));
     }
 
     /**
@@ -143,7 +151,7 @@ class CvController extends Controller
             return back();
         }
 
-        return back()->with('success', 'CV saved successfully!');
+        return back()->with('success', __('CV saved successfully!'));
     }
 
     /**
@@ -155,7 +163,7 @@ class CvController extends Controller
 
         $cv->delete();
 
-        return redirect()->route('cv.index')->with('success', 'CV deleted successfully!');
+        return redirect()->route('cv.index')->with('success', __('CV deleted successfully!'));
     }
 
     /**
@@ -164,6 +172,10 @@ class CvController extends Controller
     public function duplicate(Request $request, Cv $cv): RedirectResponse
     {
         abort_if($cv->user_id !== $request->user()->id, 403, 'Unauthorized access to this CV.');
+
+        if (! $request->user()->consumeCvCredit()) {
+            return $this->redirectToPricing();
+        }
 
         $cv->load([
             'personalInfo',
@@ -225,7 +237,7 @@ class CvController extends Controller
             return $newCv;
         });
 
-        return redirect()->route('cv.edit', $newCv)->with('success', 'CV duplicated successfully!');
+        return redirect()->route('cv.edit', $newCv)->with('success', __('CV duplicated successfully!'));
     }
 
     /**
@@ -235,7 +247,7 @@ class CvController extends Controller
     {
         // Allowed if owner or if cv is published
         $isOwner = $request->user() && $cv->user_id === $request->user()->id;
-        abort_if(!$isOwner && !$cv->is_published, 404);
+        abort_if(! $isOwner && ! $cv->is_published && ! $request->user()?->isAdmin(), 404);
 
         $cv->load([
             'personalInfo',
@@ -251,6 +263,12 @@ class CvController extends Controller
             'isOwner' => (bool) $isOwner,
             'report' => $isOwner ? $ats->evaluate($cv) : null,
         ]);
+    }
+
+    /** Out of CV credits: send the user to pick a plan. */
+    protected function redirectToPricing(): RedirectResponse
+    {
+        return redirect()->route('pricing')->with('warning', __('You have no CV credits left. Choose a plan to create a new CV.'));
     }
 
     /**

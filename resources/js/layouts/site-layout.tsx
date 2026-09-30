@@ -16,7 +16,7 @@ interface SiteLayoutProps {
  */
 export default function SiteLayout({ children, active, className, hideFooter = false }: SiteLayoutProps) {
     return (
-        <div className="flex min-h-screen flex-col bg-cv-surface font-sans text-cv-on-surface antialiased">
+        <div className="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased">
             <SiteHeader active={active} />
             <FlashMessages />
             <main className={cn('flex-1', className)}>{children}</main>

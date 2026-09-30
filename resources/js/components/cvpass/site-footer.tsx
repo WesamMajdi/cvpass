@@ -1,62 +1,85 @@
+import { Logo } from '@/components/cvpass/logo';
 import { useLocale } from '@/hooks/use-locale';
-import { Link } from '@inertiajs/react';
-
-const columns = [
-    { title: 'Product', links: ['ATS Resume Scanner', 'CV Templates', 'Subscription Plans'] },
-    { title: 'Resources', links: ['ATS Knowledge Base', 'Keyword Optimization', 'Career Insights'] },
-];
+import { type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import { Globe, Mail, MessageCircle } from 'lucide-react';
 
 export function SiteFooter() {
-    const { toggleLocale, t } = useLocale();
+    const { site, auth } = usePage<SharedData>().props;
+    const { isAr, toggleLocale, t } = useLocale();
     const home = route('home');
 
+    const columns = [
+        {
+            title: 'Product',
+            links: [
+                { label: 'Features', href: `${home}#features` },
+                { label: 'Templates', href: `${home}#templates` },
+                { label: 'Pricing', href: route('pricing') },
+            ],
+        },
+        {
+            title: 'Account',
+            links: auth.user
+                ? [
+                      { label: 'My Resumes', href: route('cv.index') },
+                      { label: 'Billing & plans', href: route('billing.index') },
+                      { label: 'Settings', href: route('profile.edit') },
+                  ]
+                : [
+                      { label: 'Sign in', href: route('login') },
+                      { label: 'Create account', href: route('register') },
+                  ],
+        },
+    ];
+
+    const whatsapp = site?.whatsapp?.replace(/[^\d]/g, '');
+
     return (
-        <footer className="w-full bg-cv-surface-low py-8 drop-shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
-            <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
-                <div className="grid grid-cols-1 gap-8 pb-8 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="flex flex-col gap-2">
-                        <Link href={home} className="font-display text-xl leading-7 font-semibold tracking-[-0.5px] text-cv-primary">
-                            CVPass
-                        </Link>
-                        <p className="max-w-[280px] text-sm leading-5 text-cv-on-surface-variant">
-                            {t("Intelligent ATS resume evaluation and optimization for job seekers and career-driven professionals.")}
+        <footer className="border-t border-slate-200 bg-white">
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+                    <div className="col-span-2 flex flex-col gap-4">
+                        <Logo name={site?.name || 'CVPass'} />
+                        <p className="max-w-sm text-sm leading-6 text-slate-500">
+                            {t('Build a professional, ATS-friendly CV in minutes — in Arabic or English — and land more interviews.')}
                         </p>
+                        <div className="flex flex-wrap gap-2">
+                            {whatsapp && (
+                                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">
+                                    <MessageCircle />
+                                    {t('WhatsApp')}
+                                </a>
+                            )}
+                            {site?.support_email && (
+                                <a href={`mailto:${site.support_email}`} className="btn btn-secondary btn-sm">
+                                    <Mail />
+                                    {site.support_email}
+                                </a>
+                            )}
+                        </div>
                     </div>
 
                     {columns.map((column) => (
-                        <div key={column.title} className="flex flex-col gap-1 pb-1">
-                            <p className="text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface">{t(column.title)}</p>
-                            {column.links.map((label) => (
-                                <a key={label} href={`${home}#features`} className="text-sm leading-5 text-cv-on-surface-variant hover:text-cv-primary">
-                                    {t(label)}
-                                </a>
+                        <div key={column.title} className="flex flex-col gap-3">
+                            <p className="text-sm font-semibold text-slate-900">{t(column.title)}</p>
+                            {column.links.map((link) => (
+                                <Link key={link.label} href={link.href} className="text-sm text-slate-500 transition hover:text-brand-600">
+                                    {t(link.label)}
+                                </Link>
                             ))}
                         </div>
                     ))}
-
-                    <div className="flex flex-col gap-1 pb-4">
-                        <p className="text-sm leading-5 font-semibold tracking-[0.14px] text-cv-on-surface">{t("Preferences & Legal")}</p>
-                        <button type="button" onClick={toggleLocale} className="flex items-center gap-1 py-1 text-start">
-                            <img src="/images/cvpass/footer/language.svg" alt="" className="h-[15px] w-[16.575px]" />
-                            <span className="text-sm leading-5 text-cv-on-surface-variant">{t("Language:")}</span>
-                            <span className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-primary">English (US) / العربية</span>
-                        </button>
-                        <div className="flex gap-4 pt-1">
-                            <a href="#" className="text-sm leading-5 text-cv-on-surface-variant hover:text-cv-primary">
-                                {t("Privacy Policy")}
-                            </a>
-                            <a href="#" className="text-sm leading-5 text-cv-on-surface-variant hover:text-cv-primary">
-                                {t("Terms of Service")}
-                            </a>
-                        </div>
-                    </div>
                 </div>
 
-                <div className="flex flex-col gap-2 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm leading-5 text-cv-on-surface-variant">{t("© 2026 Hanan Ashour. All rights reserved.")}</p>
-                    <p className="text-xs leading-4 font-medium tracking-[0.24px] text-cv-on-surface-variant">
-                        {t("Engineered for ATS compliance & precision hiring.")}
+                <div className="mt-10 flex flex-col gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-slate-500">
+                        © {new Date().getFullYear()} {site?.name || 'CVPass'}. {t('All rights reserved.')}
                     </p>
+                    <button type="button" onClick={toggleLocale} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-brand-600">
+                        <Globe className="size-4" />
+                        {isAr ? 'English' : 'العربية'}
+                    </button>
                 </div>
             </div>
         </footer>

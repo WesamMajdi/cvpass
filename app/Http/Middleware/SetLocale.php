@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Applies the interface language chosen in the UI (cvpass_locale cookie: "en" or "ar").
+ * Arabic is the default for first-time visitors.
  */
 class SetLocale
 {
@@ -16,9 +17,7 @@ class SetLocale
     {
         $locale = $request->cookie('cvpass_locale');
 
-        if (in_array($locale, ['en', 'ar'], true)) {
-            App::setLocale($locale);
-        }
+        App::setLocale(in_array($locale, ['en', 'ar'], true) ? $locale : 'ar');
 
         return $next($request);
     }

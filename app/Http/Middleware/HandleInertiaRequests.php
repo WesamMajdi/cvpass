@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,14 +38,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $user = $request->user();
 
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'name' => Setting::get('site_name', config('app.name')),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'isAdmin' => (bool) $user?->isAdmin(),
+                'quota' => fn () => $user?->quota(),
+            ],
+            // Sidebar counters for the admin panel.
+            'adminBadges' => fn () => $user?->isAdmin() ? [
+                'orders' => Order::where('status', Order::REVIEW)->count(),
+                'payments' => Payment::where('status', Payment::PENDING)->count(),
+            ] : null,
+            'site' => fn () => [
+                'name' => Setting::get('site_name'),
+                'whatsapp' => Setting::get('whatsapp'),
+                'support_email' => Setting::get('support_email'),
+                'announcement' => Setting::get('announcement'),
+                'announcement_ar' => Setting::get('announcement_ar'),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

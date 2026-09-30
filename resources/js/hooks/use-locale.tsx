@@ -10,11 +10,11 @@ const COOKIE_KEY = 'cvpass_locale';
 const listeners = new Set<() => void>();
 
 function readLocale(): Locale {
-    if (typeof window === 'undefined') return 'en';
+    if (typeof window === 'undefined') return 'ar';
     try {
-        return localStorage.getItem(STORAGE_KEY) === 'ar' ? 'ar' : 'en';
+        return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'ar';
     } catch {
-        return 'en';
+        return 'ar';
     }
 }
 
@@ -50,7 +50,7 @@ export function translate(locale: Locale, text: string, vars?: TranslateVars) {
  * Persists in localStorage + cookie and notifies every component using the hook.
  */
 export function useLocale() {
-    const locale = useSyncExternalStore(subscribe, readLocale, () => 'en' as Locale);
+    const locale = useSyncExternalStore(subscribe, readLocale, () => 'ar' as Locale);
 
     const setLocale = useCallback((next: Locale) => {
         try {

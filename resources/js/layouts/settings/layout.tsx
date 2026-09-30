@@ -1,61 +1,44 @@
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { useLocale } from '@/hooks/use-locale';
 import { cn } from '@/lib/utils';
-import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
+import { CreditCard, KeyRound, UserRound } from 'lucide-react';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        url: '/settings/profile',
-        icon: null,
-    },
-    {
-        title: 'Password',
-        url: '/settings/password',
-        icon: null,
-    },
-    {
-        title: 'Appearance',
-        url: '/settings/appearance',
-        icon: null,
-    },
+const items = [
+    { title: 'Profile', route: 'profile.edit', icon: UserRound },
+    { title: 'Password', route: 'password.edit', icon: KeyRound },
+    { title: 'Billing & plans', route: 'billing.index', icon: CreditCard },
 ];
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-    const currentPath = window.location.pathname;
+    const { t } = useLocale();
 
     return (
-        <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your profile and account settings" />
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900">{t('Settings')}</h1>
+            <p className="mt-1 text-slate-500">{t('Manage your profile and account settings')}</p>
 
-            <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
-                    <nav className="flex flex-col space-y-1 space-x-0">
-                        {sidebarNavItems.map((item) => (
-                            <Button
-                                key={item.url}
-                                size="sm"
-                                variant="ghost"
-                                asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': currentPath === item.url,
-                                })}
+            <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:gap-10">
+                <nav className="scrollbar-thin -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:w-56 lg:shrink-0 lg:flex-col lg:px-0">
+                    {items.map(({ title, route: name, icon: Icon }) => {
+                        const active = route().current(name);
+                        return (
+                            <Link
+                                key={name}
+                                href={route(name)}
+                                prefetch
+                                className={cn(
+                                    'flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap transition',
+                                    active ? 'bg-white text-brand-700 shadow-card ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900',
+                                )}
                             >
-                                <Link href={item.url} prefetch>
-                                    {item.title}
-                                </Link>
-                            </Button>
-                        ))}
-                    </nav>
-                </aside>
+                                <Icon className={cn('size-4', active ? 'text-brand-600' : 'text-slate-400')} />
+                                {t(title)}
+                            </Link>
+                        );
+                    })}
+                </nav>
 
-                <Separator className="my-6 md:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">{children}</section>
-                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-6">{children}</div>
             </div>
         </div>
     );

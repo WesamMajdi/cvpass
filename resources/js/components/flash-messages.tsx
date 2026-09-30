@@ -43,7 +43,7 @@ export function FlashMessages() {
     };
 
     return (
-        <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0">
+        <div className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex w-full flex-col items-center gap-2 px-4 sm:inset-x-auto sm:end-4 sm:w-auto sm:max-w-md sm:items-stretch sm:px-0">
             {visibleMessages.map((item) => {
                 const styles = {
                     success: 'bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-100 dark:border-emerald-800',
@@ -69,7 +69,7 @@ export function FlashMessages() {
                 return (
                     <div
                         key={item.id}
-                        className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-lg backdrop-blur-sm transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${styles}`}
+                        className={`pointer-events-auto flex items-start gap-3 w-full rounded-2xl border p-4 shadow-lift backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-2 ${styles}`}
                         role="alert"
                     >
                         <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${iconColors}`} />
