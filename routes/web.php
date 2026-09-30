@@ -1,0 +1,46 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', function (Request $request) {
+    $user = $request->user();
+
+    return Inertia::render('welcome', [
+        // Lets a returning user jump straight back into their most recent CV.
+        'latestCv' => $user?->cvs()->latest('updated_at')->first(['id', 'title', 'updated_at']),
+        'cvCount' => $user?->cvs()->count() ?? 0,
+    ]);
+})->name('home');
+
+use App\Http\Controllers\CvController;
+use App\Http\Controllers\Auth\GoogleAuthController;
+
+// Google OAuth routes (must be before auth middleware group)
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('dashboard', [CvController::class, 'index'])->name('dashboard');
+
+    Route::post('cv/avatar', [CvController::class, 'uploadAvatar'])->name('cv.avatar');
+
+    Route::resource('cv', CvController::class)->names([
+        'index' => 'cv.index',
+        'create' => 'cv.create',
+        'store' => 'cv.store',
+        'edit' => 'cv.edit',
+        'update' => 'cv.update',
+        'destroy' => 'cv.destroy',
+    ])->except(['show']);
+
+    Route::post('cv/{cv}/duplicate', [CvController::class, 'duplicate'])->name('cv.duplicate');
+    Route::get('cv/{cv}/ats', [CvController::class, 'ats'])->name('cv.ats');
+});
+
+Route::get('cv/{cv}/preview', [CvController::class, 'preview'])->name('cv.preview');
+
+require __DIR__.'/settings.php';
+require __DIR__.'/auth.php';
