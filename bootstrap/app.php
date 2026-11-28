@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Behind HTTPS proxies (e.g. GitHub Codespaces), keep generated URLs on https.
+        $middleware->trustProxies(at: '*');
+
         // Written by the frontend in plain text, so it must not be encrypted.
         $middleware->encryptCookies(except: ['cvpass_locale']);
 
