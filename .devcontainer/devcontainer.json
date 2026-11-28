@@ -1,6 +1,6 @@
 {
   "name": "CVPass",
-  "image": "mcr.microsoft.com/devcontainers/php:1-8.3-bookworm",
+  "build": { "dockerfile": "Dockerfile" },
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
     "ghcr.io/devcontainers/features/sshd:1": {}
