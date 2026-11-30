@@ -18,6 +18,9 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
 
+    /** Partner who markets the site: sees the partner dashboard (sales, her share, stuck customers). */
+    public const ROLE_MARKETER = 'marketer';
+
     /**
      * The attributes that are mass assignable.
      * `role` and `is_active` are deliberately excluded; admins change them with forceFill.
@@ -103,6 +106,16 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isMarketer(): bool
+    {
+        return $this->role === self::ROLE_MARKETER;
+    }
+
+    public function canSeePartnerDashboard(): bool
+    {
+        return $this->isAdmin() || $this->isMarketer();
     }
 
     /**

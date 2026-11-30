@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'isAdmin' => (bool) $user?->isAdmin(),
+                'isPartner' => (bool) $user?->canSeePartnerDashboard(),
                 'quota' => fn () => $user?->quota(),
             ],
             // Sidebar counters for the admin panel.

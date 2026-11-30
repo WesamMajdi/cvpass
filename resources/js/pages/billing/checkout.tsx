@@ -1,4 +1,5 @@
 import { planName, usePlanPeriod } from '@/components/billing/pricing-grid';
+import { JawwalPayForm, type JawwalOtp } from '@/components/billing/jawwal-pay-form';
 import { StatusBadge } from '@/components/billing/status-badge';
 import InputError from '@/components/input-error';
 import { useLocale } from '@/hooks/use-locale';
@@ -68,7 +69,7 @@ function CopyButton({ value }: { value: string }) {
     );
 }
 
-export default function Checkout({ order, methods }: { order: Order; methods: PaymentMethod[] }) {
+export default function Checkout({ order, methods, jawwalOtp = null }: { order: Order; methods: PaymentMethod[]; jawwalOtp?: JawwalOtp }) {
     const { auth, site } = usePage<SharedData>().props;
     const { t, isAr, locale } = useLocale();
     const period = usePlanPeriod();
@@ -84,7 +85,7 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
         note: string;
         receipt: File | null;
     }>({
-        method: methods[0]?.key ?? '',
+        method: jawwalOtp ? 'jawwal_pay' : (methods[0]?.key ?? ''),
         reference: '',
         payer_name: auth.user.name,
         payer_phone: (auth.user.phone as string) ?? '',
@@ -93,6 +94,8 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
     });
 
     const selected = methods.find((m) => m.key === data.method);
+    // Jawwal Pay is paid through its API (SMS code), the others by a manual transfer + review.
+    const isGateway = selected?.key === 'jawwal_pay';
     const whatsapp = site?.whatsapp?.replace(/[^\d]/g, '');
 
     const submit: FormEventHandler = (e) => {
@@ -209,7 +212,7 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
                         )}
 
                         {payable && (
-                            <form onSubmit={submit} className="card flex flex-col gap-6 p-5 sm:p-7">
+                            <div className="card flex flex-col gap-6 p-5 sm:p-7">
                                 <div>
                                     <h2 className="font-display text-xl font-bold text-slate-900">{t('1. Choose how to pay')}</h2>
                                     <p className="mt-1 text-sm text-slate-500">{t('Send the exact amount using one of the methods below.')}</p>
@@ -257,7 +260,7 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
 
                                 {selected && (
                                     <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white">
-                                        <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">{t('Send {amount} to', { amount: formatMoney(order.amount, order.currency, locale) })}</p>
+                                        <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">{t(isGateway ? 'Pay {amount} with Jawwal Pay' : 'Send {amount} to', { amount: formatMoney(order.amount, order.currency, locale) })}</p>
                                         {selected.account && (
                                             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                                                 <span className="font-mono text-base font-semibold break-all sm:text-lg" dir="ltr">
@@ -276,12 +279,21 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
                                                 {isAr ? selected.instructions_ar : selected.instructions}
                                             </p>
                                         )}
-                                        <p className="mt-3 text-xs text-slate-400">
-                                            {t('Write your order number {number} in the transfer note.', { number: `⁦${order.number}⁩` })}
-                                        </p>
+                                        {!isGateway && (
+                                            <p className="mt-3 text-xs text-slate-400">
+                                                {t('Write your order number {number} in the transfer note.', { number: `⁦${order.number}⁩` })}
+                                            </p>
+                                        )}
                                     </div>
                                 )}
 
+                                {isGateway ? (
+                                    <div className="border-t border-slate-100 pt-6">
+                                        <h2 className="mb-4 font-display text-xl font-bold text-slate-900">{t('2. Pay with Jawwal Pay')}</h2>
+                                        <JawwalPayForm order={order} otp={jawwalOtp} defaultMobile={(auth.user.phone as string) ?? ''} />
+                                    </div>
+                                ) : (
+                                <form onSubmit={submit} className="flex flex-col gap-6">
                                 <div className="border-t border-slate-100 pt-6">
                                     <h2 className="font-display text-xl font-bold text-slate-900">{t('2. Confirm your payment')}</h2>
                                     <p className="mt-1 text-sm text-slate-500">{t('After sending the money, fill in the transfer details so we can verify it.')}</p>
@@ -361,7 +373,9 @@ export default function Checkout({ order, methods }: { order: Order; methods: Pa
                                     {processing && <LoaderCircle className="animate-spin" />}
                                     {t('Submit payment for review')}
                                 </button>
-                            </form>
+                                </form>
+                                )}
+                            </div>
                         )}
                     </div>
 

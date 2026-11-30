@@ -3,7 +3,7 @@ import { useLocale } from '@/hooks/use-locale';
 import { cn } from '@/lib/utils';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { CreditCard, FilePlus2, Infinity as InfinityIcon, LayoutDashboard, Settings, ShieldCheck, Sparkles, Tags } from 'lucide-react';
+import { CreditCard, FilePlus2, HandCoins, Infinity as InfinityIcon, LayoutDashboard, Settings, ShieldCheck, Sparkles, Tags } from 'lucide-react';
 import { type ReactNode } from 'react';
 
 /** CV credits at the bottom of the sidebar, with an upgrade shortcut. */
@@ -88,6 +88,7 @@ export default function UserLayout({
                 { label: 'Settings', route: 'profile.edit', match: ['profile.*', 'password.*', 'appearance'], icon: Settings },
             ],
         },
+        ...(auth.isPartner ? [{ label: 'Partnership', items: [{ label: 'Partner dashboard', route: 'partner.dashboard', icon: HandCoins }] }] : []),
         ...(auth.isAdmin ? [{ label: 'Admin', items: [{ label: 'Admin dashboard', route: 'admin.dashboard', icon: ShieldCheck }] }] : []),
     ];
 

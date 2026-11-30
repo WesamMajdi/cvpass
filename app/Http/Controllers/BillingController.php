@@ -63,9 +63,12 @@ class BillingController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
+        $otp = $order->payments()->where('status', Payment::OTP)->where('created_at', '>', now()->subMinutes(15))->latest()->first();
+
         return Inertia::render('billing/checkout', [
-            'order' => $order->load(['plan', 'payments']),
+            'order' => $order->load(['plan', 'payments' => fn ($q) => $q->where('status', '!=', Payment::OTP)]),
             'methods' => Setting::enabledPaymentMethods(),
+            'jawwalOtp' => $otp ? ['id' => $otp->id, 'mobile' => $otp->payer_phone, 'attempts_left' => $otp->attempts_left] : null,
         ]);
     }
 
@@ -78,7 +81,8 @@ class BillingController extends Controller
             return back()->with('warning', __('This order is not awaiting payment.'));
         }
 
-        $methods = array_column(Setting::enabledPaymentMethods(), 'key');
+        // Jawwal Pay goes through the API (JawwalPayController), not a manual transfer.
+        $methods = array_diff(array_column(Setting::enabledPaymentMethods(), 'key'), ['jawwal_pay']);
 
         $validated = $request->validate([
             'method' => ['required', Rule::in($methods)],

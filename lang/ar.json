@@ -72,5 +72,13 @@
     "Plan updated.": "تم تحديث الباقة.",
     "Plan has orders, so it was hidden instead of deleted.": "الباقة لها طلبات، لذلك تم إخفاؤها بدلاً من حذفها.",
     "Plan deleted.": "تم حذف الباقة.",
-    "Settings saved.": "تم حفظ الإعدادات."
+    "Settings saved.": "تم حفظ الإعدادات.",
+    "Enter your Jawwal mobile number, e.g. 0599123456.": "اكتب رقم جوالك المسجّل بجوال باي، مثلاً 0599123456.",
+    "We sent a code to :mobile. Enter it below to finish paying.": "بعتنالك كود على :mobile. اكتبه تحت عشان تكمّل الدفع.",
+    "Payment confirmed. Your plan is active!": "تم الدفع، وباقتك صارت فعّالة!",
+    "Wrong code. :n tries left.": "الكود غلط. ضايلك :n محاولات.",
+    "Your Jawwal Pay balance is not enough for this payment. Top it up and try again.": "رصيدك بجوال باي مش كافي. اشحن وجرّب مرة ثانية.",
+    "Jawwal Pay is not responding right now. Please try again in a few minutes.": "جوال باي مش مستجيب هلأ. جرّب كمان كم دقيقة.",
+    "The payment was cancelled. You can start again.": "انلغت الدفعة. بتقدر تبلش من جديد.",
+    "Jawwal Pay declined the payment. Check the number and try again.": "جوال باي رفض الدفعة. تأكد من الرقم وجرّب مرة ثانية."
 }

@@ -13,6 +13,9 @@ class Payment extends Model
 
     public const REJECTED = 'rejected';
 
+    /** Jawwal Pay API payment waiting for the customer's SMS code. */
+    public const OTP = 'otp';
+
     protected $fillable = [
         'order_id',
         'user_id',
@@ -28,6 +31,9 @@ class Payment extends Model
         'reviewed_by',
         'reviewed_at',
         'admin_note',
+        'gateway_ref',
+        'gateway_status',
+        'attempts_left',
     ];
 
     // The storage path stays server-side; receipts are streamed through an authorized route.

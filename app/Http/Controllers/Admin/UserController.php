@@ -28,7 +28,7 @@ class UserController extends Controller
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('phone', 'like', "%{$search}%")))
-            ->when(in_array($role, [User::ROLE_ADMIN, User::ROLE_USER], true), fn ($q) => $q->where('role', $role))
+            ->when(in_array($role, [User::ROLE_ADMIN, User::ROLE_MARKETER, User::ROLE_USER], true), fn ($q) => $q->where('role', $role))
             ->when($status === 'blocked', fn ($q) => $q->where('is_active', false))
             ->when($status === 'active', fn ($q) => $q->where('is_active', true))
             ->latest()
@@ -66,7 +66,7 @@ class UserController extends Controller
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
-            'role' => ['sometimes', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
+            'role' => ['sometimes', Rule::in([User::ROLE_ADMIN, User::ROLE_MARKETER, User::ROLE_USER])],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 

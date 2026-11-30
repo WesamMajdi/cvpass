@@ -11,6 +11,7 @@ export interface Quota {
 export interface Auth {
     user: User;
     isAdmin: boolean;
+    isPartner?: boolean;
     quota: Quota | null;
 }
 
@@ -60,7 +61,7 @@ export interface User {
     name: string;
     email: string;
     avatar?: string;
-    role?: 'user' | 'admin';
+    role?: 'user' | 'admin' | 'marketer';
     is_active?: boolean;
     phone?: string | null;
     last_seen_at?: string | null;

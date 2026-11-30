@@ -25,39 +25,40 @@ class Setting extends Model
         'support_email' => 'support@cvpass.ps',
         'whatsapp' => '',
         'signup_bonus_cvs' => 0,
+        'partner_share_percent' => 50,
         'announcement' => '',
         'announcement_ar' => '',
-        // Only Jawwal Pay is on: payments go to the SANO AI account holder.
+        // Jawwal Pay is paid through its API (SMS code); PalPay and Bank of Palestine are manual transfers to the account below.
         'payment_methods' => [
             [
                 'key' => 'jawwal_pay',
                 'name' => 'Jawwal Pay',
                 'name_ar' => 'جوال باي',
                 'enabled' => true,
-                'account' => '0599 000 000',
-                'account_name' => 'وسام مجدي البلعاوي',
-                'instructions' => "1. Open the Jawwal Pay app.\n2. Choose \"Send money\" and enter the wallet number above.\n3. Send the exact amount.\n4. Copy the transaction number from the confirmation SMS and paste it below.",
-                'instructions_ar' => "1. افتح تطبيق جوال باي.\n2. اختر «تحويل أموال» وأدخل رقم المحفظة أعلاه.\n3. أرسل المبلغ كاملاً.\n4. انسخ رقم العملية من رسالة التأكيد والصقه في النموذج أدناه.",
+                'account' => '',
+                'account_name' => '',
+                'instructions' => 'Enter your Jawwal Pay mobile number, then type the code you get by SMS. Your plan is activated right away.',
+                'instructions_ar' => 'اكتب رقم جوالك المسجّل بجوال باي، وبعدين اكتب الكود اللي بيوصلك برسالة. باقتك بتتفعّل فوراً.',
             ],
             [
                 'key' => 'palpay',
                 'name' => 'PalPay',
                 'name_ar' => 'بال باي',
-                'enabled' => false,
-                'account' => '0569 000 000',
-                'account_name' => '',
-                'instructions' => 'Send the amount via PalPay and enter the transaction number.',
-                'instructions_ar' => 'أرسل المبلغ عبر بال باي وأدخل رقم العملية.',
+                'enabled' => true,
+                'account' => '0599924216',
+                'account_name' => 'وسام مجدي البلعاوي',
+                'instructions' => "1. Open the PalPay app.\n2. Send the exact amount to the number above.\n3. Copy the transaction number and paste it below.",
+                'instructions_ar' => "1. افتح تطبيق بال باي.\n2. حوّل المبلغ كامل على الرقم اللي فوق.\n3. انسخ رقم العملية وحطه بالنموذج تحت.",
             ],
             [
                 'key' => 'bank',
-                'name' => 'Bank transfer',
-                'name_ar' => 'تحويل بنكي',
-                'enabled' => false,
-                'account' => 'Bank of Palestine — IBAN PS00 PALS 0000 0000 0000 0000 0000',
-                'account_name' => '',
-                'instructions' => 'Transfer the exact amount, then enter the transfer reference number below.',
-                'instructions_ar' => 'حوّل المبلغ كاملاً، ثم أدخل رقم الحوالة في النموذج أدناه.',
+                'name' => 'Bank of Palestine',
+                'name_ar' => 'بنك فلسطين',
+                'enabled' => true,
+                'account' => '4112398',
+                'account_name' => 'وسام مجدي البلعاوي',
+                'instructions' => "Transfer the exact amount to account number 4112398 at Bank of Palestine, then enter the transfer number below.",
+                'instructions_ar' => "حوّل المبلغ كامل على حساب رقم 4112398 ببنك فلسطين، وبعدين حط رقم الحوالة بالنموذج تحت.",
             ],
             [
                 'key' => 'cash',
@@ -102,6 +103,10 @@ class Setting extends Model
     /** @return list<array<string, mixed>> */
     public static function enabledPaymentMethods(): array
     {
-        return array_values(array_filter(static::get('payment_methods', []), fn ($m) => ! empty($m['enabled'])));
+        return array_values(array_filter(
+            static::get('payment_methods', []),
+            // Jawwal Pay needs the API credentials: hidden until they are set.
+            fn ($m) => ! empty($m['enabled']) && ($m['key'] !== 'jawwal_pay' || \App\Support\JawwalPay::configured()),
+        ));
     }
 }

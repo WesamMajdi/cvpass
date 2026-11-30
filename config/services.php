@@ -28,6 +28,15 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Jawwal Pay gateway (api.leadersms.ps): credentials only in .env, never in code.
+    'jawwal' => [
+        'url' => env('JAWWAL_API_URL', 'https://api.leadersms.ps'),
+        'user' => env('JAWWAL_API_USER'),
+        'password' => env('JAWWAL_API_PASSWORD'),
+        'key' => env('JAWWAL_API_KEY'),
+        'ca_bundle' => env('JAWWAL_CA_BUNDLE'), // only where PHP has no CA list (local Windows)
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

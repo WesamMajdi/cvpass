@@ -7,7 +7,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { type Order, type Plan, type Quota, type SharedData, type Subscription, type User } from '@/types';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Ban, Eye, Gift, Infinity as InfinityIcon, ShieldCheck, ShieldOff, Trash2, UserCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Ban, Eye, Gift, HandCoins, Infinity as InfinityIcon, ShieldCheck, ShieldOff, Trash2, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 
 interface Props {
@@ -48,6 +48,9 @@ export default function AdminUserShow({ user, quota, subscriptions, orders, cvs,
                         <div className="flex flex-wrap items-center gap-2">
                             <h1 className="truncate font-display text-2xl font-bold text-slate-900">{user.name}</h1>
                             {user.role === 'admin' && <StatusBadge status="admin" />}
+                            {user.role === 'marketer' && (
+                                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">{t('Marketer')}</span>
+                            )}
                             {!user.is_active && <StatusBadge status="blocked" />}
                         </div>
                         <p className="truncate text-sm text-slate-500">
@@ -58,6 +61,18 @@ export default function AdminUserShow({ user, quota, subscriptions, orders, cvs,
                 </div>
                 {!isSelf && (
                     <div className="flex flex-wrap gap-2">
+                        {user.role !== 'admin' &&
+                            (user.role === 'marketer' ? (
+                                <button type="button" className="btn btn-secondary" onClick={() => update({ role: 'user' }, 'Remove the partner dashboard from this user?')}>
+                                    <HandCoins />
+                                    {t('Remove marketer')}
+                                </button>
+                            ) : (
+                                <button type="button" className="btn btn-secondary" onClick={() => update({ role: 'marketer' }, 'Make this user a marketer? They will see sales, the partner share and customers who need help.')}>
+                                    <HandCoins />
+                                    {t('Make marketer')}
+                                </button>
+                            ))}
                         {user.role === 'admin' ? (
                             <button type="button" className="btn btn-secondary" onClick={() => update({ role: 'user' }, 'Remove admin access from this user?')}>
                                 <ShieldOff />

@@ -50,6 +50,14 @@ Route::middleware(['auth'])->group(function () {
     Route::post('orders/{order}/pay', [BillingController::class, 'pay'])->name('orders.pay');
     Route::post('orders/{order}/cancel', [BillingController::class, 'cancel'])->name('orders.cancel');
     Route::get('payments/{payment}/receipt', ReceiptController::class)->name('payments.receipt');
+
+    // Jawwal Pay API: mobile → OTP by SMS → confirm
+    Route::post('orders/{order}/jawwal', [\App\Http\Controllers\JawwalPayController::class, 'start'])->middleware('throttle:6,1')->name('orders.jawwal.start');
+    Route::post('orders/{order}/jawwal/{payment}/confirm', [\App\Http\Controllers\JawwalPayController::class, 'confirm'])->middleware('throttle:10,1')->name('orders.jawwal.confirm');
+    Route::post('orders/{order}/jawwal/{payment}/cancel', [\App\Http\Controllers\JawwalPayController::class, 'cancel'])->middleware('throttle:10,1')->name('orders.jawwal.cancel');
+
+    // Partner (marketer) dashboard
+    Route::get('partner', \App\Http\Controllers\PartnerController::class)->middleware('partner')->name('partner.dashboard');
 });
 
 Route::get('cv/{cv}/preview', [CvController::class, 'preview'])->name('cv.preview');
