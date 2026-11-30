@@ -39,7 +39,8 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // Hosts without symlinks (InfinityFree): keep public files right inside public/storage.
+            'root' => env('STORAGE_IN_PUBLIC', false) ? public_path('storage') : storage_path('app/public'),
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'throw' => false,
