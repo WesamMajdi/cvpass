@@ -45,7 +45,7 @@ const steps = [
 const faqs = [
     {
         q: 'How do I pay?',
-        a: 'Choose a plan, then pay with Jawwal Pay, PalPay or a bank transfer and submit the transaction number. Your plan is activated as soon as the payment is verified.',
+        a: 'Choose a plan, then pay with Jawwal Pay and submit the transaction number. Your plan is activated as soon as the payment is verified.',
     },
     { q: 'What counts as one CV?', a: 'Each new CV you create uses one credit. You can edit, re-design and re-download an existing CV as many times as you like.' },
     { q: 'What happens when my monthly plan ends?', a: 'Your CVs stay saved and editable. You just need an active plan to create new ones.' },
@@ -317,7 +317,7 @@ export default function Welcome({ latestCv = null, cvCount = 0, plans = [] }: We
                     <PricingGrid plans={plans} />
                 </div>
                 <p className="mt-10 text-center text-sm text-slate-500">
-                    {t('Pay with Jawwal Pay, PalPay or bank transfer — your plan is activated once the payment is verified.')}
+                    {t('Pay with Jawwal Pay — your plan is activated once the payment is verified.')}
                 </p>
             </section>
 

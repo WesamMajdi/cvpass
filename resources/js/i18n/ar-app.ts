@@ -72,13 +72,13 @@ export const arApp: Record<string, string> = {
     Pricing: 'الأسعار',
     'Simple, transparent pricing': 'أسعار بسيطة وواضحة',
     'Pay in shekels with local payment methods. No hidden fees, no automatic renewals.': 'ادفع بالشيكل عبر وسائل دفع محلية. بدون رسوم خفية وبدون تجديد تلقائي.',
-    'Pay with Jawwal Pay, PalPay or bank transfer — your plan is activated once the payment is verified.':
-        'ادفع عبر جوال باي أو بال باي أو تحويل بنكي — تُفعَّل باقتك فور التحقق من الدفعة.',
+    'Pay with Jawwal Pay — your plan is activated once the payment is verified.':
+        'ادفع عبر جوال باي، وبتتفعّل باقتك أول ما نتأكد من الدفعة.',
     FAQ: 'الأسئلة الشائعة',
     "Questions? We've got answers": 'لديك سؤال؟ لدينا الإجابة',
     'How do I pay?': 'كيف أدفع؟',
-    'Choose a plan, then pay with Jawwal Pay, PalPay or a bank transfer and submit the transaction number. Your plan is activated as soon as the payment is verified.':
-        'اختر الباقة، ثم ادفع عبر جوال باي أو بال باي أو تحويل بنكي وأدخل رقم العملية. تُفعَّل باقتك فور التحقق من الدفعة.',
+    'Choose a plan, then pay with Jawwal Pay and submit the transaction number. Your plan is activated as soon as the payment is verified.':
+        'اختار الباقة، وبعدين حوّل عبر جوال باي وحط رقم العملية. باقتك بتتفعّل أول ما نتأكد من الدفعة.',
     'Account holder': 'اسم صاحب الحساب',
     'Account holder name': 'اسم صاحب الحساب / المحفظة',
     'What counts as one CV?': 'ماذا تعني «سيرة واحدة»؟',
@@ -114,6 +114,10 @@ export const arApp: Record<string, string> = {
     'per month': 'شهرياً',
     'per year': 'سنوياً',
     'for {n} days': 'لمدة {n} يوم',
+    'for a month and a half': 'لمدة شهر ونص',
+    'Your Basic plan includes the basic templates. Upgrade to unlock all templates.': 'باقتك الأساسية بتشمل القوالب الأساسية. رقّي باقتك عشان تفتح كل القوالب.',
+    'Higher plans': 'بالباقات الأعلى',
+    'Image export (PNG / JPG) is available on the higher plans. Your Basic plan includes PDF.': 'تصدير الصورة (PNG / JPG) متاح بالباقات الأعلى. باقتك الأساسية بتشمل PDF.',
     'Most popular': 'الأكثر طلباً',
     'Choose {plan}': 'اختر {plan}',
     '{n} CV': '{n} سيرة',

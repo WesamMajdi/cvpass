@@ -284,6 +284,13 @@ export default function CvPreview({ cv, isOwner, report }: PreviewProps) {
                             </span>
                             <span className="text-xs font-semibold text-cv-primary">{t("Recommended")}</span>
                         </label>
+                        {cv.is_basic ? (
+                            <p className="flex items-center gap-2 rounded-lg bg-[#FEF3C7] px-3 py-2 text-xs text-[#92400E]">
+                                <Lock className="size-3.5 shrink-0" />
+                                {t('Image export (PNG / JPG) is available on the higher plans. Your Basic plan includes PDF.')}
+                            </p>
+                        ) : (
+                        <>
                         <label className={cn('flex cursor-pointer items-start gap-3 rounded-lg p-3', format === 'png' ? 'bg-cv-surface-high' : 'bg-cv-surface-low')}>
                             <input type="radio" name="format" checked={format === 'png'} onChange={() => setFormat('png')} className="mt-1 accent-cv-primary" />
                             <span className="flex-1">
@@ -300,6 +307,8 @@ export default function CvPreview({ cv, isOwner, report }: PreviewProps) {
                             </span>
                             <span className="text-xs text-cv-on-surface-variant">JPG</span>
                         </label>
+                        </>
+                        )}
                         <div className="flex items-center justify-between text-sm text-cv-on-surface-variant">
                             {t("Target Color Space")}
                             <span className="rounded bg-cv-surface-low px-2 py-0.5 font-mono text-xs">{t("sRGB / Gray-Safe")}</span>

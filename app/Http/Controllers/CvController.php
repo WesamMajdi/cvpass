@@ -71,6 +71,8 @@ class CvController extends Controller
 
         return Inertia::render('cv/builder', [
             'cv' => null,
+            'isBasic' => $request->user()->nextCvIsBasic(),
+            'basicTemplates' => Cv::BASIC_TEMPLATES,
         ]);
     }
 
@@ -79,26 +81,34 @@ class CvController extends Controller
      */
     public function store(CvStoreRequest $request): RedirectResponse
     {
-        if (! $request->user()->consumeCvCredit()) {
-            return $this->redirectToPricing();
-        }
-
         $validated = $request->validated();
 
+        // The credit is spent in the same transaction, so a failed save gives it back.
         $cv = DB::transaction(function () use ($request, $validated) {
+            $credit = $request->user()->consumeCvCredit();
+
+            if (! $credit) {
+                return null;
+            }
+
             /** @var \App\Models\Cv $cv */
             $cv = $request->user()->cvs()->create([
                 'title' => $validated['title'] ?? 'My Resume',
-                'template' => $validated['template'] ?? 'modern',
+                'template' => Cv::allowedTemplate($validated['template'] ?? null, $credit['basic']),
                 'theme_color' => $validated['theme_color'] ?? '#2563eb',
                 'font_family' => $validated['font_family'] ?? 'inter',
                 'is_published' => $validated['is_published'] ?? false,
+                'is_basic' => $credit['basic'],
             ]);
 
             $this->saveRelations($cv, $validated);
 
             return $cv;
         });
+
+        if (! $cv) {
+            return $this->redirectToPricing();
+        }
 
         return redirect()->route('cv.edit', $cv)->with('success', __('CV created successfully!'));
     }
@@ -122,6 +132,8 @@ class CvController extends Controller
         return Inertia::render('cv/builder', [
             'cv' => $cv,
             'ats' => $ats->summarize($cv),
+            'isBasic' => $cv->is_basic,
+            'basicTemplates' => Cv::BASIC_TEMPLATES,
         ]);
     }
 
@@ -137,7 +149,7 @@ class CvController extends Controller
         DB::transaction(function () use ($cv, $validated) {
             $cv->update([
                 'title' => $validated['title'] ?? $cv->title,
-                'template' => $validated['template'] ?? $cv->template,
+                'template' => Cv::allowedTemplate($validated['template'] ?? null, $cv->is_basic, $cv->template),
                 'theme_color' => $validated['theme_color'] ?? $cv->theme_color,
                 'font_family' => $validated['font_family'] ?? $cv->font_family,
                 'is_published' => $validated['is_published'] ?? $cv->is_published,
@@ -173,10 +185,6 @@ class CvController extends Controller
     {
         abort_if($cv->user_id !== $request->user()->id, 403, 'Unauthorized access to this CV.');
 
-        if (! $request->user()->consumeCvCredit()) {
-            return $this->redirectToPricing();
-        }
-
         $cv->load([
             'personalInfo',
             'experiences',
@@ -187,10 +195,17 @@ class CvController extends Controller
         ]);
 
         $newCv = DB::transaction(function () use ($request, $cv) {
+            $credit = $request->user()->consumeCvCredit();
+
+            if (! $credit) {
+                return null;
+            }
+
             /** @var \App\Models\Cv $newCv */
             $newCv = $request->user()->cvs()->create([
                 'title' => $cv->title . ' (Copy)',
-                'template' => $cv->template,
+                'template' => Cv::allowedTemplate($cv->template, $credit['basic']),
+                'is_basic' => $credit['basic'],
                 'theme_color' => $cv->theme_color,
                 'font_family' => $cv->font_family,
                 'is_published' => false,
@@ -237,6 +252,10 @@ class CvController extends Controller
             return $newCv;
         });
 
+        if (! $newCv) {
+            return $this->redirectToPricing();
+        }
+
         return redirect()->route('cv.edit', $newCv)->with('success', __('CV duplicated successfully!'));
     }
 
@@ -279,7 +298,7 @@ class CvController extends Controller
         if (isset($validated['personal_info'])) {
             $cv->personalInfo()->updateOrCreate(
                 ['cv_id' => $cv->id],
-                $validated['personal_info']
+                ['full_name' => $validated['personal_info']['full_name'] ?? ''] + $validated['personal_info']
             );
         }
 

@@ -144,6 +144,7 @@ export interface Cv {
     theme_color: string;
     font_family: string;
     is_published: boolean;
+    is_basic?: boolean;
     personal_info?: CvPersonalInfo | null;
     experiences?: CvExperience[];
     educations?: CvEducation[];

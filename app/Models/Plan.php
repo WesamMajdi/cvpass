@@ -21,6 +21,7 @@ class Plan extends Model
         'features',
         'features_ar',
         'is_popular',
+        'is_basic',
         'is_active',
         'sort_order',
     ];
@@ -34,6 +35,7 @@ class Plan extends Model
             'features' => 'array',
             'features_ar' => 'array',
             'is_popular' => 'boolean',
+            'is_basic' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

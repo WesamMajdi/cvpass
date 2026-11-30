@@ -3,7 +3,7 @@ import { useLocale } from '@/hooks/use-locale';
 import SiteLayout from '@/layouts/site-layout';
 import { type Plan, type SharedData } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
-import { Building2, Clock, RefreshCw, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
+import { Clock, RefreshCw, ShieldCheck, Smartphone } from 'lucide-react';
 
 const assurances = [
     { icon: ShieldCheck, title: 'Secure & manual verification', body: 'Every payment is checked by our team before activation.' },
@@ -11,11 +11,7 @@ const assurances = [
     { icon: RefreshCw, title: 'No auto-renewal', body: 'You are never charged again unless you choose to.' },
 ];
 
-const methods = [
-    { icon: Smartphone, label: 'Jawwal Pay' },
-    { icon: Wallet, label: 'PalPay' },
-    { icon: Building2, label: 'Bank transfer' },
-];
+const methods = [{ icon: Smartphone, label: 'Jawwal Pay' }];
 
 export default function Pricing({ plans }: { plans: Plan[] }) {
     const { auth } = usePage<SharedData>().props;

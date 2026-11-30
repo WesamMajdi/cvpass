@@ -19,6 +19,7 @@ class Subscription extends Model
         'starts_at',
         'ends_at',
         'status',
+        'is_basic',
     ];
 
     protected $appends = ['remaining', 'is_usable'];
@@ -30,6 +31,7 @@ class Subscription extends Model
             'cvs_used' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
+            'is_basic' => 'boolean',
         ];
     }
 

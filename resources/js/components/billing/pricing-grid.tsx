@@ -18,6 +18,7 @@ export function usePlanPeriod() {
     return (plan: Pick<Plan, 'duration_days'>) => {
         if (!plan.duration_days) return t('one-time payment');
         if (plan.duration_days === 30 || plan.duration_days === 31) return t('per month');
+        if (plan.duration_days === 45) return t('for a month and a half');
         if (plan.duration_days === 365) return t('per year');
         return t('for {n} days', { n: plan.duration_days });
     };

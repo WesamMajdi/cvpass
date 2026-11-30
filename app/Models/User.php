@@ -134,24 +134,35 @@ class User extends Authenticatable
         return $this->isAdmin() || $this->subscriptions()->usable()->exists();
     }
 
+    /** Subscriptions in the order their credits get spent. */
+    protected function spendableSubscriptions(): HasMany
+    {
+        return $this->subscriptions()->usable()
+            ->orderByRaw('cv_limit IS NOT NULL')
+            ->orderByRaw('ends_at IS NULL')
+            ->orderBy('ends_at');
+    }
+
+    /** Whether the next CV this user creates comes from a basic-plan credit. */
+    public function nextCvIsBasic(): bool
+    {
+        return ! $this->isAdmin() && (bool) $this->spendableSubscriptions()->first()?->is_basic;
+    }
+
     /**
      * Uses one CV from the best subscription: unlimited plans cost nothing,
      * otherwise the credit that expires soonest is spent first.
+     *
+     * @return false|array{basic: bool} false when no credit is left
      */
-    public function consumeCvCredit(): bool
+    public function consumeCvCredit(): false|array
     {
         if ($this->isAdmin()) {
-            return true;
+            return ['basic' => false];
         }
 
         return DB::transaction(function () {
-            $subscriptions = $this->subscriptions()->usable()->lockForUpdate()
-                ->orderByRaw('cv_limit IS NOT NULL')
-                ->orderByRaw('ends_at IS NULL')
-                ->orderBy('ends_at')
-                ->get();
-
-            $subscription = $subscriptions->first();
+            $subscription = $this->spendableSubscriptions()->lockForUpdate()->first();
 
             if (! $subscription) {
                 return false;
@@ -160,7 +171,7 @@ class User extends Authenticatable
             // Counted on unlimited plans too, for usage stats in the admin panel.
             $subscription->increment('cvs_used');
 
-            return true;
+            return ['basic' => (bool) $subscription->is_basic];
         });
     }
 }

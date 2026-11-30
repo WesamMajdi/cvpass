@@ -90,6 +90,7 @@ class BillingService
             'name' => $name,
             'source' => $source,
             'cv_limit' => $plan?->cv_limit,
+            'is_basic' => (bool) $plan?->is_basic,
             'starts_at' => now(),
             'ends_at' => $plan?->duration_days ? now()->addDays($plan->duration_days) : null,
             'status' => 'active',

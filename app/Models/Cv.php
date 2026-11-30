@@ -21,13 +21,26 @@ class Cv extends Model
         'theme_color',
         'font_family',
         'is_published',
+        'is_basic',
     ];
+
+    /** Templates a CV made with a basic-plan credit may use. */
+    public const BASIC_TEMPLATES = ['classic', 'modern', 'minimal'];
 
     protected function casts(): array
     {
         return [
             'is_published' => 'boolean',
+            'is_basic' => 'boolean',
         ];
+    }
+
+    /** Basic CVs fall back to a basic template if a premium one was picked. */
+    public static function allowedTemplate(?string $template, bool $basic, string $fallback = 'modern'): string
+    {
+        $template = $template ?: $fallback;
+
+        return $basic && ! in_array($template, self::BASIC_TEMPLATES, true) ? 'modern' : $template;
     }
 
     protected static function booted(): void

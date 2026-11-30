@@ -27,7 +27,7 @@ class Setting extends Model
         'signup_bonus_cvs' => 0,
         'announcement' => '',
         'announcement_ar' => '',
-        // Jawwal Pay first: it is the most common way to pay in Gaza.
+        // Only Jawwal Pay is on: payments go to the SANO AI account holder.
         'payment_methods' => [
             [
                 'key' => 'jawwal_pay',
@@ -35,7 +35,7 @@ class Setting extends Model
                 'name_ar' => 'جوال باي',
                 'enabled' => true,
                 'account' => '0599 000 000',
-                'account_name' => '',
+                'account_name' => 'وسام مجدي البلعاوي',
                 'instructions' => "1. Open the Jawwal Pay app.\n2. Choose \"Send money\" and enter the wallet number above.\n3. Send the exact amount.\n4. Copy the transaction number from the confirmation SMS and paste it below.",
                 'instructions_ar' => "1. افتح تطبيق جوال باي.\n2. اختر «تحويل أموال» وأدخل رقم المحفظة أعلاه.\n3. أرسل المبلغ كاملاً.\n4. انسخ رقم العملية من رسالة التأكيد والصقه في النموذج أدناه.",
             ],
@@ -43,7 +43,7 @@ class Setting extends Model
                 'key' => 'palpay',
                 'name' => 'PalPay',
                 'name_ar' => 'بال باي',
-                'enabled' => true,
+                'enabled' => false,
                 'account' => '0569 000 000',
                 'account_name' => '',
                 'instructions' => 'Send the amount via PalPay and enter the transaction number.',
@@ -53,7 +53,7 @@ class Setting extends Model
                 'key' => 'bank',
                 'name' => 'Bank transfer',
                 'name_ar' => 'تحويل بنكي',
-                'enabled' => true,
+                'enabled' => false,
                 'account' => 'Bank of Palestine — IBAN PS00 PALS 0000 0000 0000 0000 0000',
                 'account_name' => '',
                 'instructions' => 'Transfer the exact amount, then enter the transfer reference number below.',

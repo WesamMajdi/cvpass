@@ -27,12 +27,16 @@ import {
     Upload,
     X,
     Zap,
+    Lock,
 } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 interface BuilderProps {
     cv: Cv | null;
     ats?: CvAtsSummary | null;
+    /** CV made with a basic-plan credit: basic templates only. */
+    isBasic?: boolean;
+    basicTemplates?: string[];
 }
 
 const THEME_COLORS = [
@@ -162,7 +166,7 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
     );
 }
 
-export default function CvBuilder({ cv, ats }: BuilderProps) {
+export default function CvBuilder({ cv, ats, isBasic = false, basicTemplates = [] }: BuilderProps) {
     const { t, isAr } = useLocale();
     const { auth } = usePage<SharedData>().props;
     const isEditing = !!cv?.id;
@@ -833,17 +837,29 @@ export default function CvBuilder({ cv, ats }: BuilderProps) {
                     {/* 7. Design & publishing */}
                     <SectionCard id="design" step={7} title={t("Template, Style & Publishing")} subtitle={t("Single-column templates score highest with ATS parsers.")} icon={<Palette className="size-5" />}>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {isBasic && (
+                                <p className="flex items-center gap-2 rounded-lg bg-[#FEF3C7] px-3 py-2 text-xs text-[#92400E] sm:col-span-2">
+                                    <Lock className="size-3.5 shrink-0" />
+                                    {t('Your Basic plan includes the basic templates. Upgrade to unlock all templates.')}
+                                </p>
+                            )}
                             {CV_TEMPLATES.map((tmpl) => {
                                 const selected = form.data.template === tmpl.id;
+                                const locked = isBasic && !basicTemplates.includes(tmpl.id);
                                 return (
                                     <button
                                         key={tmpl.id}
                                         type="button"
-                                        onClick={() => form.setData('template', tmpl.id)}
+                                        onClick={() => !locked && form.setData('template', tmpl.id)}
+                                        disabled={locked}
                                         aria-pressed={selected}
                                         className={cn(
                                             'group flex flex-col overflow-hidden rounded-lg border text-start transition-all',
-                                            selected ? 'border-cv-primary ring-2 ring-cv-primary/25' : 'border-cv-surface-container hover:border-cv-primary/40 hover:shadow-md',
+                                            locked
+                                                ? 'cursor-not-allowed border-cv-surface-container opacity-60'
+                                                : selected
+                                                  ? 'border-cv-primary ring-2 ring-cv-primary/25'
+                                                  : 'border-cv-surface-container hover:border-cv-primary/40 hover:shadow-md',
                                         )}
                                     >
                                         <span dir="ltr" className="relative block h-48 overflow-hidden bg-cv-surface-low">
@@ -856,6 +872,11 @@ export default function CvBuilder({ cv, ats }: BuilderProps) {
                                             {selected && (
                                                 <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-cv-primary text-white">
                                                     <Check className="size-4" />
+                                                </span>
+                                            )}
+                                            {locked && (
+                                                <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-cv-on-surface/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                                    <Lock className="size-3" /> {t('Higher plans')}
                                                 </span>
                                             )}
                                         </span>
